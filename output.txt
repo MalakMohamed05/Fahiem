@@ -1,0 +1,6 @@
+{
+    "answer": "تقدر تتواصل مع فريق الدعم عن طريق الإيميل: support@example.com",
+    "sources": [],
+    "needs_human": false,
+    "reason": null
+}
