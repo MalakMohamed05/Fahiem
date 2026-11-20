@@ -1,6 +1,6 @@
 {
-    "answer": "تقدر تتواصل مع فريق الدعم عن طريق الإيميل: support@example.com",
+    "answer": "تمام، هحوّل طلبك لموظف خدمة العملاء.",
     "sources": [],
-    "needs_human": false,
-    "reason": null
+    "needs_human": true,
+    "reason": "customer_requested_human"
 }

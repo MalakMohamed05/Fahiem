@@ -1,0 +1,214 @@
+{
+  "in_faq": [
+    {
+      "question": "الشريحة الجديدة بكام",
+      "expected_source_id": "mob-001"
+    },
+    {
+      "question": "محتاج بطاقة ولا جواز عشان اشتري خط؟",
+      "expected_source_id": "mob-003"
+    },
+    {
+      "question": "عايز اكتب الخط باسم مراتي بكام",
+      "expected_source_id": "mob-005"
+    },
+    {
+      "question": "لو سبت الخط من غير شحن هيتقفل امتى؟",
+      "expected_source_id": "mob-007"
+    },
+    {
+      "question": "الاقي رقم خطي منين",
+      "expected_source_id": "mob-010"
+    },
+    {
+      "question": "شريحتي باظت",
+      "expected_source_id": "mob-011"
+    },
+    {
+      "question": "الخط الجديد مش شغال اعمل ايه اكلم مين افعله",
+      "expected_source_id": "mob-012"
+    },
+    {
+      "question": "عايز اعرف معايا كام رصيد",
+      "expected_source_id": "bal-001"
+    },
+    {
+      "question": "بحط كود كارت الشحن ازاي",
+      "expected_source_id": "bal-002"
+    },
+    {
+      "question": "ابعت رصيد لواحد صاحبي",
+      "expected_source_id": "bal-009"
+    },
+    {
+      "question": "رصيدي خلص وعايز سلفة",
+      "expected_source_id": "bal-011"
+    },
+    {
+      "question": "تحويل الرصيد بياخد كام عمولة",
+      "expected_source_id": "bal-010"
+    },
+    {
+      "question": "عايز افعل نت على الخط",
+      "expected_source_id": "dat-001"
+    },
+    {
+      "question": "اوقف باقة النت",
+      "expected_source_id": "dat-004"
+    },
+    {
+      "question": "فاضلي كام جيجا",
+      "expected_source_id": "dat-006"
+    },
+    {
+      "question": "باقة النت خلصت خالص",
+      "expected_source_id": "dat-009"
+    },
+    {
+      "question": "الباقة بتتجدد لوحدها كل شهر؟",
+      "expected_source_id": "dat-010"
+    },
+    {
+      "question": "ازاي اعمل هوتسبوت من الايفون",
+      "expected_source_id": "dat-015"
+    },
+    {
+      "question": "اخر معاد لدفع فاتورة الموبايل",
+      "expected_source_id": "bil-010"
+    },
+    {
+      "question": "لو اتاخرت في الفاتورة هيحصل ايه",
+      "expected_source_id": "bil-011"
+    },
+    {
+      "question": "الفاتورة جت غلط عايز اتظلم منها",
+      "expected_source_id": "bil-012"
+    },
+    {
+      "question": "اقدر ادفع الفاتورة من فوري؟",
+      "expected_source_id": "bil-015"
+    },
+    {
+      "question": "سعر شريحة وي جولد",
+      "expected_source_id": "bil-004"
+    },
+    {
+      "question": "التليفون الارضي بقى يستقبل بس",
+      "expected_source_id": "lan-008"
+    },
+    {
+      "question": "اقسط فاتورة التليفون الارضي",
+      "expected_source_id": "lan-017"
+    },
+    {
+      "question": "عايز اركب خط ارضي جديد",
+      "expected_source_id": "lan-020"
+    },
+    {
+      "question": "نقل اسم التليفون الارضي لحد تاني",
+      "expected_source_id": "lan-022"
+    },
+    {
+      "question": "هنقل شقة ومحتاج انقل الخط الارضي",
+      "expected_source_id": "lan-025"
+    },
+    {
+      "question": "اسرع سرعة نت ارضي ايه",
+      "expected_source_id": "net-002"
+    },
+    {
+      "question": "جدد النت الارضي ازاي",
+      "expected_source_id": "net-004"
+    },
+    {
+      "question": "سعر راوتر وي",
+      "expected_source_id": "net-010"
+    },
+    {
+      "question": "النت الارضي اتقطع عشان ماسددتش",
+      "expected_source_id": "net-012"
+    },
+    {
+      "question": "فيه باقة للالعاب؟",
+      "expected_source_id": "net-014"
+    },
+    {
+      "question": "ايه هو خدمة 140",
+      "expected_source_id": "srv-001"
+    },
+    {
+      "question": "خدمة لضعاف السمع",
+      "expected_source_id": "srv-003"
+    },
+    {
+      "question": "رقم خدمة العملاء",
+      "expected_source_id": "sup-001"
+    },
+    {
+      "question": "الشريحة اتسرقت",
+      "expected_source_id": "sup-006"
+    },
+    {
+      "question": "الرقم ممكن يتسحب مني؟",
+      "expected_source_id": "sup-008"
+    },
+    {
+      "question": "الشركة مش بتحل مشكلتي اشتكي لمين",
+      "expected_source_id": "sup-012"
+    },
+    {
+      "question": "قناة اختفت من الIPTV",
+      "expected_source_id": "sup-015"
+    }
+  ],
+  "out_of_faq": [
+    {
+      "question": "ايه احسن لاب توب للبرمجة؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "الجو هيبقى عامل ازاي بكرة؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "سعر الدولار النهاردة كام؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "ازاي اتعلم بايثون؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "فين اقرب مطعم كشري؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "هل الاهلي كسب امبارح؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "عايز اشتري ايفون 15",
+      "expected_source_id": null
+    },
+    {
+      "question": "ممكن وصفة كشري؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "مين رئيس امريكا؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "ازاي اظبط ريجيستري الويندوز؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "اتصالات الامارات بتقدم ايه؟",
+      "expected_source_id": null
+    },
+    {
+      "question": "سعر خط فودافون كام؟",
+      "expected_source_id": null
+    }
+  ]
+}
