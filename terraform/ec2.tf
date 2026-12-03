@@ -16,6 +16,7 @@ data "aws_ami" "ubuntu" {
 
 # Benkaryet server el EC2 gowa awel Private Subnet
 resource "aws_instance" "app" {
+  user_data_replace_on_change = true
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.private[0].id
