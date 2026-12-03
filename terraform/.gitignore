@@ -1,0 +1,7 @@
+# Benemna3 raf3 malafat el state w el secrets 3ala GitHub
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

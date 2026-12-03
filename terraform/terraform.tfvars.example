@@ -1,0 +1,20 @@
+# Esm el mashroo3 w el region
+project        = "depi-support-chat"
+region         = "us-east-1"
+
+# Link repo el GitHub w el branch (ghayyarhom 7asab el repo bta3kom)
+repo_url       = "https://github.com/YOUR_USERNAME/depi-support-chat.git"
+repo_branch    = "main"
+
+# Password saf7et el agent (laazem 12 7arf aw aktar)
+agent_password = "ChangeMeStrongPass2026!"
+
+# Mofateeh el API (ghayyarha bel mofateeh el 7a2e2eya fe malaf terraform.tfvars)
+extra_env = {
+  GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
+  # GROQ_API_KEY = "YOUR_GROQ_API_KEY"
+}
+
+# E3dadat AWS Academy Learner Lab
+use_lab_role         = true
+lab_instance_profile = "LabInstanceProfile"

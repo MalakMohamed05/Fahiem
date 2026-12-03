@@ -9,3 +9,11 @@ __pycache__/
 # Virtual environments
 venv/
 .venv/
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+.env
+*.pem
