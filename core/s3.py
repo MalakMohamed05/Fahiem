@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 from pathlib import Path
 import boto3
@@ -6,7 +6,7 @@ from botocore.exceptions import ClientError
 
 
 def _bucket() -> str:
-    bucket = os.getenv("AWS_S3_BUCKET", "").strip()
+    bucket = (os.getenv("AWS_S3_BUCKET") or os.getenv("S3_BUCKET") or "").strip()
     if not bucket:
         raise ValueError("AWS_S3_BUCKET is not set in environment variables")
     return bucket
