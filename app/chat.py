@@ -30,7 +30,7 @@ try:
         from app.mocks import answer
     else:
         from core.llm import answer
-    from core.tickets import create_ticket, get_ticket
+    from core.tickets import create_ticket, get_ticket, list_tickets, reply_ticket, close_ticket
 except ImportError as e:
     st.error(f"ملف ناقص: {e.name}. لو core/llm.py لسه مش موجود خلّي USE_MOCK_LLM=1 في ملف .env")
     st.stop()
@@ -914,3 +914,74 @@ with left:
     st.markdown(dashboard_html(), unsafe_allow_html=True)
 with right:
     render_chat()
+
+def render_agent_panel():
+    expected_pass = os.getenv("AGENT_PASS", "")
+    with st.expander("🎧 بوابة موظف خدمة العملاء (Agent)", expanded=False):
+        if not expected_pass:
+            st.warning("لم يتم ضبط AGENT_PASS في ملف البيئة (.env).")
+            return
+
+        if not ss.get("agent_authed", False):
+            pwd = st.text_input("كلمة مرور الموظف", type="password", key="agent_pass_input")
+            if st.button("دخول الموظف", key="agent_login_btn"):
+                if pwd == expected_pass:
+                    ss.agent_authed = True
+                    st.rerun()
+                else:
+                    st.error("كلمة المرور غير صحيحة.")
+            return
+
+        top_c1, top_c2 = st.columns([2, 1])
+        with top_c1:
+            status_filter = st.selectbox("حالة التذاكر", ["الكل", "open", "closed"], key="agent_status_filter")
+        with top_c2:
+            if st.button("خروج", key="agent_logout_btn"):
+                ss.agent_authed = False
+                st.rerun()
+
+        try:
+            tickets = list_tickets(None if status_filter == "الكل" else status_filter)
+        except Exception as exc:
+            st.error(f"تعذر قراءة التذاكر: {exc}")
+            return
+
+        if not tickets:
+            st.info("لا توجد تذاكر مطابقة حالياً.")
+            return
+
+        options = [f"{t['ticket_id']} | {t.get('status', '')} | {t.get('reason', '')}" for t in tickets]
+        selected_idx = st.selectbox("اختر تذكرة", range(len(options)), format_func=lambda i: options[i], key="agent_ticket_select")
+        t = tickets[selected_idx]
+        tid = t["ticket_id"]
+
+        st.markdown(f"**رقم التذكرة:** `{tid}` — **الحالة:** `{t.get('status')}` — **السبب:** {t.get('reason') or '-'}")
+        if t.get("agent_reply"):
+            st.success(f"رد الموظف الحالي: {t['agent_reply']}")
+
+        for msg in (t.get("conversation") or []):
+            role = msg.get("role", "user")
+            content = msg.get("content", "")
+            st.caption(f"{role}: {content}")
+
+        reply_text = st.text_area("اكتب رد الموظف", value=t.get("agent_reply") or "", key=f"agent_reply_{tid}")
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("حفظ الرد", key=f"save_reply_{tid}"):
+                try:
+                    reply_ticket(tid, reply_text)
+                    st.success("تم حفظ الرد.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"تعذر حفظ الرد: {exc}")
+        with b2:
+            if st.button("قفل التذكرة", key=f"close_t_{tid}"):
+                try:
+                    close_ticket(tid)
+                    st.success("تم قفل التذكرة.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"تعذر قفل التذكرة: {exc}")
+
+
+render_agent_panel()
