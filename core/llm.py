@@ -209,35 +209,57 @@ Answer: {item['answer']}
         item["source_id"] for item in retrieved_results
     }
 
-    # 5. Call Groq
-    client = get_llm_client()
+       # 5. Call Groq with error handling
+    try:
+        client = get_llm_client()
 
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=[
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT
-            },
-            {
-                "role": "user",
-                "content": f"""
+        response = client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=[
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": f"""
 FAQ Context:
 {faq_context}
 
 Customer Question:
 {question}
 """
-            }
-        ],
-        temperature=0.2
-    )
+                }
+            ],
+            temperature=0.2,
+            timeout=30
+        )
 
-    # 6. Parse JSON response
-    raw_response = response.choices[0].message.content
-    parsed_data = _extract_json_dict(raw_response)
+    except Exception as e:
+        print(f"[LLM] API Error: {type(e).__name__}: {e}")
 
-    # 7. Keep only source IDs returned by RAG
+        return LLMResponse(
+            answer="حصلت مشكلة أثناء معالجة طلبك. حاول مرة أخرى بعد قليل أو اطلب موظف خدمة العملاء.",
+            sources=[],
+            needs_human=False,
+            reason="llm_api_error"
+        )
+
+       # 6. Parse JSON response with error handling
+    try:
+        raw_response = response.choices[0].message.content
+        parsed_data = _extract_json_dict(raw_response)
+
+    except (json.JSONDecodeError, TypeError, AttributeError) as e:
+        print(f"[LLM] JSON Parsing Error: {type(e).__name__}: {e}")
+
+        return LLMResponse(
+            answer="حصلت مشكلة أثناء معالجة الرد. حاول مرة أخرى أو اطلب موظف خدمة العملاء.",
+            sources=[],
+            needs_human=False,
+            reason="invalid_llm_response"
+        )
+       # 7. Keep only source IDs returned by RAG
     model_sources = parsed_data.get("sources", [])
 
     parsed_data["sources"] = [
@@ -246,8 +268,19 @@ Customer Question:
         if source in available_source_ids
     ]
 
-    # 8. Validate response
-    validated_response = LLMResponse.model_validate(parsed_data)
+    # 8. Validate response with error handling
+    try:
+        validated_response = LLMResponse.model_validate(parsed_data)
+
+    except Exception as e:
+        print(f"[LLM] Validation Error: {type(e).__name__}: {e}")
+
+        return LLMResponse(
+            answer="حصلت مشكلة أثناء معالجة الرد. حاول مرة أخرى أو اطلب موظف خدمة العملاء.",
+            sources=[],
+            needs_human=False,
+            reason="llm_validation_error"
+        )
 
     # 9. Replace raw NOT_FOUND with a clear message while letting the user request a human agent
     if validated_response.answer.strip().upper() == "NOT_FOUND":

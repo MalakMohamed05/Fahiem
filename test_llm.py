@@ -2,7 +2,7 @@
 import json
 from core.llm import generate_response
 
-question = "عايزة أكلم موظف خدمة العملاء"
+question = "عايز اعرف معايا كام رصيد"
 
 response = generate_response(question)
 
