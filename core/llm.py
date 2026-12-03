@@ -266,3 +266,16 @@ Customer Question:
     validated_response = LLMResponse.model_validate(parsed_data)
 
     return validated_response
+
+def answer(text: str, history=None) -> dict:
+    res = generate_response(text)
+    if hasattr(res, "model_dump"):
+        return res.model_dump()
+    if isinstance(res, dict):
+        return res
+    return {
+        "answer": getattr(res, "answer", ""),
+        "sources": getattr(res, "sources", []),
+        "needs_human": getattr(res, "needs_human", False),
+        "reason": getattr(res, "reason", None),
+    }
