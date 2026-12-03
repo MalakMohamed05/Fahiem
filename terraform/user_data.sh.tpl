@@ -7,7 +7,8 @@ exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&
 
 # Ben3mel update lel system w bennazzel python w git w awscli
 apt-get update -y
-apt-get install -y python3.12 python3.12-venv python3-pip git awscli
+apt-get install -y python3.12 python3.12-venv python3-pip git
+    snap install aws-cli --classic || pip3 install --break-system-packages awscli
 
 APP_DIR="/home/ubuntu/support-chat"
 VENV_DIR="/home/ubuntu/venv"
@@ -26,10 +27,12 @@ sudo -u ubuntu "$VENV_DIR/bin/pip" install -r "$APP_DIR/requirements.txt"
 cat <<EOF > "$APP_DIR/.env"
 AWS_REGION=${region}
 S3_BUCKET=${bucket_name}
+AWS_S3_BUCKET=${bucket_name}
 S3_USE=1
 USE_S3=1
 RAG_USE_S3=1
 AGENT_PASSWORD=${agent_password}
+AGENT_PASS=${agent_password}
 %{ for k, v in extra_env ~}
 ${k}=${v}
 %{ endfor ~}
