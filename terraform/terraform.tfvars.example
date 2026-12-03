@@ -3,7 +3,7 @@ project        = "depi-support-chat"
 region         = "us-east-1"
 
 # Link repo el GitHub w el branch (ghayyarhom 7asab el repo bta3kom)
-repo_url       = "https://github.com/YOUR_USERNAME/depi-support-chat.git"
+repo_url       = "https://github.com/MalakMohamed05/Fahiem.git"
 repo_branch    = "main"
 
 # Password saf7et el agent (laazem 12 7arf aw aktar)
