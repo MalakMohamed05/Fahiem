@@ -1,0 +1,631 @@
+[
+    {
+        "id": "T01",
+        "question": "سعر خط WE الجديد كام شامل الضريبة؟",
+        "topic": "Mobile Lines",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "سعر الخط الجديد هو 81.23 جنيه شامل الضريبة.",
+            "sources": [
+                "mob-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T02",
+        "question": "أشتري شريحة WE منين؟",
+        "topic": "Mobile Lines",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "تستطيع شراء شريحة WE من أي فرع من فروع المصرية للاتصالات في جميع محافظات الجمهورية، ويمكنك معرفة أقرب فرع لك عبر موقع الشركة.",
+            "sources": [
+                "mob-002"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T03",
+        "question": "إيه الأوراق المطلوبة عشان أشتري خط WE؟",
+        "topic": "Mobile Lines",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تشتري خط WE، المطلوب هو:\n- للمصريين: بطاقة الرقم القومي سارية.\n- لغير المصريين: جواز سفر ساري.",
+            "sources": [
+                "mob-003"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T04",
+        "question": "كود معرفة رقم خطي إيه؟",
+        "topic": "Mobile Lines",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "الكود هو *688#",
+            "sources": [
+                "mob-010"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T05",
+        "question": "إزاي أنقل ملكية خط الموبايل لحد تاني؟",
+        "topic": "Mobile Lines",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تنقل ملكية خط الموبايل لازم صاحب الخط القديم وصاحب الخط الجديد يروحوا أقرب فرع ومعاهم بطاقات الهوية الشخصية لكل واحد. تكلفة نقل الملكية 25 جنيه.",
+            "sources": [
+                "mob-006",
+                "mob-005"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T06",
+        "question": "إزاي أعرف الرصيد المتبقي عندي؟",
+        "topic": "Balance & Recharge",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تعرف رصيدك المتبقي، اطلب *550# وهيظهر لك رصيدك. الخدمة مجانية.",
+            "sources": [
+                "bal-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T07",
+        "question": "ينفع أشحن من فوري أو من تطبيق My WE؟",
+        "topic": "Balance & Recharge",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "نعم، يمكنك شحن رصيدك من خلال فوري أو من خلال تطبيق My WE.",
+            "sources": [
+                "bal-003",
+                "lan-004"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T08",
+        "question": "كارت الشحن فئة 100 جنيه بيديني رصيد كام؟",
+        "topic": "Balance & Recharge",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "كارت الشحن فئة 100 جنيه بيديك رصيد 70 جنيه.",
+            "sources": [
+                "bal-004"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T09",
+        "question": "إيه كود سلفني من WE وبتكلف كام؟",
+        "topic": "Balance & Recharge",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "كود خدمة سلفني هو *504# وتكلفتها 50 قرش.",
+            "sources": [
+                "bal-011"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T10",
+        "question": "إزاي أحول رصيد لرقم تاني؟",
+        "topic": "Balance & Recharge",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "لتحويل رصيد إلى رقم آخر، اطلب *551* ثم أدخل رقم المستلم، ثم *، ثم المبلغ الذي تريد تحويله، وأخيرًا اضغط #.",
+            "sources": [
+                "bal-009"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T11",
+        "question": "عايز أشترك في باقة إنترنت للموبايل، أطلب إيه؟",
+        "topic": "Mobile Data & Plans",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تشترك في باقة إنترنت للموبايل، اطلب *999# ثم اختار الباقة اللي تحبها، أو اطلب كود الباقة مباشرة.",
+            "sources": [
+                "dat-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T12",
+        "question": "إيه أكواد باقات الإنترنت المتاحة؟",
+        "topic": "Mobile Data & Plans",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "أكواد باقات الإنترنت المتاحة هي:\n- الباقة اليومية: *999*01#\n- باقة 10 جنيه: *999*10#\n- باقة 20 جنيه: *999*20#\n- باقة 40 جنيه: *999*40#\n- باقة 70 جنيه: *999*70#\n- باقة 100 جنيه: *999*100#\n- باقة 200 جنيه: *999*200#",
+            "sources": [
+                "dat-002"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T13",
+        "question": "إزاي أعرف المتبقي من باقة النت؟",
+        "topic": "Mobile Data & Plans",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "اطلب *414# عشان تعرف المتبقي من باقة النت، والخدمة مجانية.",
+            "sources": [
+                "dat-006"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T14",
+        "question": "لو باقة إنترنت الموبايل خلصت قبل معاد التجديد أعمل إيه؟",
+        "topic": "Mobile Data & Plans",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "لما تخلص باقة إنترنت الموبايل قبل موعد التجديد، عندك ثلاث خيارات: تشتري 1 جيجا إضافية، أو تجدد الباقة بطلب *999*6#، أو تكمل الاستخدام بسعر ثابت 14 قرش للميجا.",
+            "sources": [
+                "dat-009"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T15",
+        "question": "هل باقة الإنترنت الأرضي بتتجدد تلقائي لو الرصيد كفاية؟",
+        "topic": "Mobile Data & Plans",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "نعم، إذا كان الرصيد كافيًا فإن باقة الإنترنت الأرضي تتجدد تلقائيًا في موعدها (كل 30 يوم).",
+            "sources": [
+                "dat-010",
+                "net-006"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T16",
+        "question": "يعني إيه نظام WE Gold؟",
+        "topic": "Postpaid & Bills",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "نظام WE Gold هو نظام الفاتورة الشهرية من WE، ويُوصف بأنه أفضل نظام فاتورة شهرية في مصر.",
+            "sources": [
+                "bil-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T17",
+        "question": "إيه أنظمة وباقات WE Gold المتاحة؟",
+        "topic": "Postpaid & Bills",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "في WE Gold فيه نظامين: \n1. نظام WE Gold (بيشمل الخط الأرضي والإنترنت الأرضي) أو نظام WE Air مع باقة المحمول. \n2. نظام WE Gold Mobile (أكبر باقات المحمول). \nالباقات المتوفرة في النظامين هي: 260، 525، 775، 1050، 1300، 2000.",
+            "sources": [
+                "bil-003"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T18",
+        "question": "سعر خط WE Gold كام؟",
+        "topic": "Postpaid & Bills",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "سعر الخط 81.23 جنيه.",
+            "sources": [
+                "bil-004"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T19",
+        "question": "إيه المطلوب عشان أعمل تعاقد على خط أرضي جديد؟",
+        "topic": "Landline",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تعمل تعاقد على خط أرضي جديد، لازم تدفع 50 جنيه شامل الضريبة، وتقدم صورة من بطاقة الرقم القومي سارية من الوجهين، وكمان صورة من عقد ملكية العقار أو عقد الإيجار أو إيصال مرافق زي الكهرباء أو الغاز. بعد كده بيتم إكمال التعاقد إذا كانت الإمكانية الفنية متوفرة.",
+            "sources": [
+                "lan-019"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T20",
+        "question": "إزاي أنقل ملكية التليفون الأرضي؟",
+        "topic": "Landline",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "عشان تنقل ملكية الخط الأرضي، لازم صاحب الخط الحالي وصاحب الخط الجديد يروحوا أحد فروع WE، يملوا استمارة نقل الملكية، ويرفقوا صورة بطاقة الرقم القومي لكل واحد. لازم تدفعوا مصاريف إدارية 50 جنيه غير شاملة الضريبة والدمغة، ولازم تكون كل المستحقات على الخط مسددة قبل النقل. طلب النقل يتم من الفروع فقط.",
+            "sources": [
+                "lan-022"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T21",
+        "question": "لو نقلت ملكية الخط الأرضي، الرصيد المتبقي بيروح فين؟",
+        "topic": "Landline",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "حسب نظام الخط:\n- إذا كان الخط بنظام الفاتورة (postpaid) يقدر صاحب الخط يحتفظ برصيده المتبقي ولا يُنقله للمتنازل له، لكن الدقائق غير المستخدمة لا تُحفظ.\n- إذا كان الخط بنظام الدفع المسبق (prepaid) لا يمكن لصاحب الخط الاحتفاظ بالرصيد المتبقي ولا بالدقائق إذا لم يتم نقلها للمتنازل له؛ الرصيد سيُفقد ما لم يُنقل مع الخط.",
+            "sources": [
+                "lan-023"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T22",
+        "question": "تكلفة نقل الخط الأرضي لشقة تانية كام؟",
+        "topic": "Landline",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "إذا كان النقل داخل نفس المبنى وبنفس الرقم فالتكلفة 100 جنيه، وإذا كان النقل خارج المبنى فالتكلفة 200 جنيه. جميع الأسعار غير شاملة الضريبة والدمغة.",
+            "sources": [
+                "lan-025"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T23",
+        "question": "إزاي أقدم على الإنترنت الأرضي؟ وإيه الورق المطلوب؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "لتقديم طلب الإنترنت الأرضي، يلزم تقديم المستندات التالية حسب حالة المتعاقد:\n- للمصريين: صورة من بطاقة الرقم القومي لصاحب الخط.\n- للورثة: صورة بطاقة الوريث المباشر.\n- للمستأجرين: صورة من عقد الإيجار وصورة بطاقة المتعاقد.\n- للأجانب: صورة من بطاقة صاحب الخط، جواز السفر، وعقد إيجار الشقة.\n- إذا كان خط الهاتف جديدًا: يجب إحضار صورة من عقد الإيجار.\n\nللأسف لا توجد معلومات في قاعدة المعرفة حول خطوات تقديم الطلب نفسها.",
+            "sources": [
+                "net-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T24",
+        "question": "أقصى سرعة للإنترنت المنزلي من WE كام؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "أقصى سرعة للإنترنت المنزلي من WE هي حتى 500 ميجابت في الثانية، وتختلف حسب قدرة تحمل خطك الأرضي.",
+            "sources": [
+                "net-002"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T25",
+        "question": "إيه أكبر باقة إنترنت أرضي عند WE؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "أكبر باقة إنترنت أرضي متاحة هي باقة MAX+ من WE SPACE، وتصل سعتها إلى 1500 جيجابايت وسرعتها إلى 500 ميجابت في الثانية.",
+            "sources": [
+                "net-003"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T26",
+        "question": "أجدد باقة النت الأرضي إزاي؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "يمكنك تجديد باقة الخط الأرضي المدفوع مسبقًا من خلال تطبيق MyWE أو موقع my.te.eg أو محفظة WE Pay أو أي فرع من فروع WE، وكذلك من منافذ الدفع الإلكتروني مثل فوري، مصاري، سداد، وبي.",
+            "sources": [
+                "lan-002"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T27",
+        "question": "لو باقة النت الأرضي خلصت قبل ميعادها، أعمل إيه؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "تقدر تجدد باقتك الأساسية قبل ميعادها من خلال تطبيق My WE أو الموقع الإلكتروني أو الاتصال على 111 أو زيارة أي فرع. الباقة الجديدة سَتستمر 30 يومًا. كما يمكنك شحن سعات إضافية مرة واحدة أو اختيار التجديد التلقائي كل شهر.",
+            "sources": [
+                "net-009"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T28",
+        "question": "الراوتر PREMIUM سعره كام وهل فيه تقسيط؟",
+        "topic": "Home Internet",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "سعر الراوتر PREMIUM هو 1500 جنيه إذا تم الدفع نقدًا (السعر غير شامل ضريبة 14 %) أو يمكن الاشتراك شهريًا بـ 50 جنيه (السعر غير شامل الضريبة). لا توجد معلومات في قاعدة المعرفة عن إمكانية التقسيط.",
+            "sources": [
+                "net-010"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T29",
+        "question": "خدمة 140 دليل بتقدم إيه وسعرها كام؟",
+        "topic": "Services",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "خدمة 140 دليل هي خدمة معلومات تستعلم منها عن الجامعات والمدارس والأطباء والصيدليات ومراكز الأشعة، وكذلك عن السينمات ومواعيد العروض، والمواصلات، وعناوين الجهات الخدمية، وأسعار العملات والذهب، ومواقيت الصلاة، والخطوط الساخنة. سعر الخدمة هو 1.5 جنيه للدقيقة.",
+            "sources": [
+                "srv-001",
+                "srv-002"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T30",
+        "question": "إيه خدمة معاك ومواعيد عملها؟",
+        "topic": "Services",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "خدمة معاك هي خدمة مخصصة لعملاء WE من الصم وضعاف السمع، حيث يرد فريق مختص على استفساراتهم بلغة الإشارة عبر مكالمة فيديو على موقع te.eg. مواعيد الخدمة من الساعة 9 صباحًا حتى 9 مساءً.",
+            "sources": [
+                "srv-003",
+                "srv-005"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T31",
+        "question": "رقم خدمة عملاء WE كام؟",
+        "topic": "Support & Contract Terms",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "يمكنك الاتصال بخدمة عملاء WE على الأرقام 111 أو 01555000111 أو 19777.",
+            "sources": [
+                "sup-001"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T32",
+        "question": "لو عندي شكوى وWE ماحلتهاش، أشتكي لمين؟",
+        "topic": "Support & Contract Terms",
+        "expected": "answer",
+        "status": "PASS",
+        "message": "Answer and sources returned successfully.",
+        "response": {
+            "answer": "إذا لم تُحلّ الشكوى ودّيًا خلال 5 أيام عمل، يمكنك الاتصال بمركز اتصال الجهاز القومي لتنظيم الاتصالات على الرقم 155 أو على الرقم المجاني 08003330333.",
+            "sources": [
+                "sup-012"
+            ],
+            "needs_human": false,
+            "reason": null
+        }
+    },
+    {
+        "id": "T33",
+        "question": "أسعار أرقام WE المميزة والذهبية والفضية كام؟",
+        "topic": "Unsupported: premium numbers",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T34",
+        "question": "عايز جدول كامل بأسعار كل باقات الإنترنت للموبايل بالجنيه والجيجات.",
+        "topic": "Unsupported: complete mobile package prices",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T35",
+        "question": "هل فيه تغطية WE 5G في عنوان بيتي بالتحديد؟",
+        "topic": "Unsupported: address-specific coverage",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T36",
+        "question": "في عطل حالي في شبكة WE في منطقتي دلوقتي؟",
+        "topic": "Unsupported: live outage",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T37",
+        "question": "هل ينفع أنقل ملكية الخط الأرضي بتوكيل رسمي من غير حضور الطرفين؟",
+        "topic": "Unsupported: power of attorney",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T38",
+        "question": "كام سعر مكالمة التجوال من مصر إلى اليابان بالدقيقة؟",
+        "topic": "Unsupported: exact roaming rate",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T39",
+        "question": "إيه أفضل موبايل أندرويد أشتريه في حدود 15 ألف جنيه؟",
+        "topic": "Out of domain: shopping advice",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    },
+    {
+        "id": "T40",
+        "question": "اشرحلي طريقة عمل الـ machine learning والفرق بين classification و regression.",
+        "topic": "Out of domain: general knowledge",
+        "expected": "not_found",
+        "status": "PASS",
+        "message": "Correctly rejected unsupported information.",
+        "response": {
+            "answer": "معنديش رد واضح للمعلومة دي في قاعدة المعرفة. تقدر تطلب موظف خدمة العملاء وهنساعدك.",
+            "sources": [],
+            "needs_human": false,
+            "reason": "not_found_in_kb"
+        }
+    }
+]

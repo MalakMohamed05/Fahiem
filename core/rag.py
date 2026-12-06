@@ -12,10 +12,12 @@ core/rag.py  -- دور 3 (RAG)
     RAG_MOCK_USE=1       -> retrieve() ترجع نتايج ثابتة (للأدوار التانية)
     RAG_MODE             -> hybrid (الافتراضي) | lexical | dense
     RAG_LEX_WEIGHT       -> وزن الـ lexical في hybrid (الافتراضي 0.7)
+    RAG_MIN_SCORE        -> حد الـ relevance؛ النتايج الأقل منه بتتشال وممكن retrieve() ترجع []. لو مااتحددش: hybrid=0.45 | lexical=0.35 | dense=0.60
     RAG_MODEL            -> موديل الـ embedding (الافتراضي paraphrase-multilingual-MiniLM-L12-v2)
     KB_PATH              -> مسار ملف الـ FAQ (الافتراضي data/kb.json)
     RAG_USE_S3=1         -> يرفع/ينزل الـ index من S3 (بعد ما دور 1 يسلّم core/s3.py)
 """
+import hashlib
 import json
 import os
 import re
@@ -52,6 +54,19 @@ def _lex_weight() -> float:
     return float(os.getenv("RAG_LEX_WEIGHT", "0.7"))
 
 
+# الـ scores بتختلف من نمط للتاني، فكل نمط له threshold افتراضي من eval.rag_test:
+#   hybrid = 0.45 (مقاس على داتا المشروع) | lexical = 0.35 | dense = 0.60 (مش مضبوط، النمط ده ضعيف في العامية)
+_DEFAULT_MIN_SCORE = {"lexical": 0.35, "hybrid": 0.45, "dense": 0.60}
+
+
+def _min_score(mode: str | None = None) -> float:
+    """الحد الأدنى للـ relevance. RAG_MIN_SCORE (لو متحدد) بيغلب الافتراضي بتاع النمط."""
+    env = os.getenv("RAG_MIN_SCORE")
+    if env:
+        return float(env)
+    return _DEFAULT_MIN_SCORE.get((mode or _default_mode()).lower(), 0.45)
+
+
 # ---------------------------------------------------------------- تطبيع العربي
 def _norm(t: str) -> str:
     t = re.sub(r"[ً-ْـ]", "", t)      # تشكيل + تطويل
@@ -65,6 +80,11 @@ def _norm(t: str) -> str:
 def _load_kb():
     with open(KB_PATH, encoding="utf-8") as f:
         return json.load(f)
+
+
+def _kb_hash() -> str:
+    """بصمة ملف الـ FAQ: لو اتغيّر الـ index يتبني من جديد تلقائيًا."""
+    return hashlib.sha1(KB_PATH.read_bytes()).hexdigest() if KB_PATH.exists() else ""
 
 
 def _make_chunks():
@@ -140,9 +160,10 @@ def _dense_scores(query):
 def build_index() -> None:
     """يبني الـ chunks + الـ lexical + الـ FAISS ويحفظهم في index/ (ويرفعهم S3 لو RAG_USE_S3=1)."""
     INDEX_DIR.mkdir(exist_ok=True)
+    FAISS_FILE.unlink(missing_ok=True)   # الـ FAISS القديم ما يتخلطش بالـ chunks الجديدة
     meta = _make_chunks()
     with open(META_FILE, "w", encoding="utf-8") as f:
-        json.dump({"model": MODEL_NAME, "chunks": meta}, f, ensure_ascii=False)
+        json.dump({"model": MODEL_NAME, "kb_hash": _kb_hash(), "chunks": meta}, f, ensure_ascii=False)
     _state["meta"] = meta
     _build_lexical(meta)
 
@@ -179,6 +200,9 @@ def _load():
         with open(META_FILE, encoding="utf-8") as f:
             data = json.load(f)
         stale = data.get("model") != MODEL_NAME
+        # لو الـ kb موجود محليًا واتغيّر عن اللي اتبنى منه الـ index -> نبني من جديد
+        if KB_PATH.exists() and data.get("kb_hash") != _kb_hash():
+            stale = True
     if stale:
         build_index()
         return
@@ -211,11 +235,22 @@ _MOCK = [
 ]
 
 
-def retrieve(query: str, k: int = 3, mode: str | None = None) -> list[dict]:
-    """يرجع أقرب k سجلات: [{text, source_id, score, category, question, answer}] من الأعلى للأقل."""
+def retrieve(query: str, k: int = 3, mode: str | None = None, min_score: float | None = None,
+             category: str | list[str] | None = None) -> list[dict]:
+    """يرجع أقرب k سجلات: [{text, source_id, score, category, question, answer}] من الأعلى للأقل.
+
+    - min_score: أي نتيجة score بتاعها أقل منه بتتشال، فلو السؤال برا الـ FAQ الـ list ترجع فاضية [].
+      لو مااتحددش بيتاخد الافتراضي بتاع النمط (أو RAG_MIN_SCORE).
+    - category: اسم فئة أو list فئات (زي "Home Internet"). الفلترة بتتم *قبل* الترتيب،
+      فبنجيب أقرب k جوه الفئة دي، مش بنقص من أول k عامة.
+    - mode: lexical | dense | hybrid (الافتراضي من RAG_MODE).
+    """
+    cats = None if category is None else ({category} if isinstance(category, str) else set(category))
+
     if _use_mock():
-        return [{"text": f"{q}\n{a}", "source_id": i, "score": s, "category": c, "question": q, "answer": a}
-                for i, c, q, a, s in _MOCK][:k]
+        rows = [{"text": f"{q}\n{a}", "source_id": i, "score": s, "category": c, "question": q, "answer": a}
+                for i, c, q, a, s in _MOCK]
+        return [r for r in rows if cats is None or r["category"] in cats][:k]
 
     _load()
     mode = (mode or _default_mode()).lower()
@@ -233,6 +268,8 @@ def retrieve(query: str, k: int = 3, mode: str | None = None) -> list[dict]:
     results, seen = [], set()
     for i in np.argsort(-scores):
         m = _state["meta"][i]
+        if cats is not None and m["category"] not in cats:   # فلتر الفئة قبل الاختيار
+            continue
         if m["source_id"] in seen:     # نفس السجل ظهر قبل كده بـ chunk أعلى
             continue
         seen.add(m["source_id"])
@@ -246,7 +283,8 @@ def retrieve(query: str, k: int = 3, mode: str | None = None) -> list[dict]:
         })
         if len(results) == k:
             break
-    return results
+    threshold = _min_score(mode) if min_score is None else min_score   # mode هنا هو النمط الفعلي بعد أي fallback
+    return [r for r in results if r["score"] >= threshold]
 
 
 if __name__ == "__main__":

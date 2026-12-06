@@ -1,0 +1,242 @@
+[
+  {
+    "id": "T01",
+    "question": "سعر خط WE الجديد كام شامل الضريبة؟",
+    "expected": "answer",
+    "topic": "Mobile Lines"
+  },
+  {
+    "id": "T02",
+    "question": "أشتري شريحة WE منين؟",
+    "expected": "answer",
+    "topic": "Mobile Lines"
+  },
+  {
+    "id": "T03",
+    "question": "إيه الأوراق المطلوبة عشان أشتري خط WE؟",
+    "expected": "answer",
+    "topic": "Mobile Lines"
+  },
+  {
+    "id": "T04",
+    "question": "كود معرفة رقم خطي إيه؟",
+    "expected": "answer",
+    "topic": "Mobile Lines"
+  },
+  {
+    "id": "T05",
+    "question": "إزاي أنقل ملكية خط الموبايل لحد تاني؟",
+    "expected": "answer",
+    "topic": "Mobile Lines"
+  },
+  {
+    "id": "T06",
+    "question": "إزاي أعرف الرصيد المتبقي عندي؟",
+    "expected": "answer",
+    "topic": "Balance & Recharge"
+  },
+  {
+    "id": "T07",
+    "question": "ينفع أشحن من فوري أو من تطبيق My WE؟",
+    "expected": "answer",
+    "topic": "Balance & Recharge"
+  },
+  {
+    "id": "T08",
+    "question": "كارت الشحن فئة 100 جنيه بيديني رصيد كام؟",
+    "expected": "answer",
+    "topic": "Balance & Recharge"
+  },
+  {
+    "id": "T09",
+    "question": "إيه كود سلفني من WE وبتكلف كام؟",
+    "expected": "answer",
+    "topic": "Balance & Recharge"
+  },
+  {
+    "id": "T10",
+    "question": "إزاي أحول رصيد لرقم تاني؟",
+    "expected": "answer",
+    "topic": "Balance & Recharge"
+  },
+  {
+    "id": "T11",
+    "question": "عايز أشترك في باقة إنترنت للموبايل، أطلب إيه؟",
+    "expected": "answer",
+    "topic": "Mobile Data & Plans"
+  },
+  {
+    "id": "T12",
+    "question": "إيه أكواد باقات الإنترنت المتاحة؟",
+    "expected": "answer",
+    "topic": "Mobile Data & Plans"
+  },
+{
+  "id": "T13",
+  "question": "إزاي أعرف المتبقي من باقة النت؟",
+  "expected": "answer",
+  "topic": "Mobile Data & Plans"
+},
+  {
+  "id": "T14",
+  "question": "لو باقة إنترنت الموبايل خلصت قبل معاد التجديد أعمل إيه؟",
+  "topic": "Mobile Data & Plans",
+  "expected": "answer"
+},
+  {
+    "id": "T15",
+    "question": "هل باقة الإنترنت الأرضي بتتجدد تلقائي لو الرصيد كفاية؟",
+    "expected": "answer",
+    "topic": "Mobile Data & Plans"
+  },
+  {
+    "id": "T16",
+    "question": "يعني إيه نظام WE Gold؟",
+    "expected": "answer",
+    "topic": "Postpaid & Bills"
+  },
+  {
+    "id": "T17",
+    "question": "إيه أنظمة وباقات WE Gold المتاحة؟",
+    "expected": "answer",
+    "topic": "Postpaid & Bills"
+  },
+  {
+    "id": "T18",
+    "question": "سعر خط WE Gold كام؟",
+    "expected": "answer",
+    "topic": "Postpaid & Bills"
+  },
+  {
+    "id": "T19",
+    "question": "إيه المطلوب عشان أعمل تعاقد على خط أرضي جديد؟",
+    "expected": "answer",
+    "topic": "Landline"
+  },
+  {
+    "id": "T20",
+    "question": "إزاي أنقل ملكية التليفون الأرضي؟",
+    "expected": "answer",
+    "topic": "Landline"
+  },
+  {
+    "id": "T21",
+    "question": "لو نقلت ملكية الخط الأرضي، الرصيد المتبقي بيروح فين؟",
+    "expected": "answer",
+    "topic": "Landline"
+  },
+  {
+    "id": "T22",
+    "question": "تكلفة نقل الخط الأرضي لشقة تانية كام؟",
+    "expected": "answer",
+    "topic": "Landline"
+  },
+  {
+    "id": "T23",
+    "question": "إزاي أقدم على الإنترنت الأرضي؟ وإيه الورق المطلوب؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T24",
+    "question": "أقصى سرعة للإنترنت المنزلي من WE كام؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T25",
+    "question": "إيه أكبر باقة إنترنت أرضي عند WE؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T26",
+    "question": "أجدد باقة النت الأرضي إزاي؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T27",
+    "question": "لو باقة النت الأرضي خلصت قبل ميعادها، أعمل إيه؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T28",
+    "question": "الراوتر PREMIUM سعره كام وهل فيه تقسيط؟",
+    "expected": "answer",
+    "topic": "Home Internet"
+  },
+  {
+    "id": "T29",
+    "question": "خدمة 140 دليل بتقدم إيه وسعرها كام؟",
+    "expected": "answer",
+    "topic": "Services"
+  },
+  {
+    "id": "T30",
+    "question": "إيه خدمة معاك ومواعيد عملها؟",
+    "expected": "answer",
+    "topic": "Services"
+  },
+  {
+    "id": "T31",
+    "question": "رقم خدمة عملاء WE كام؟",
+    "expected": "answer",
+    "topic": "Support & Contract Terms"
+  },
+  {
+    "id": "T32",
+    "question": "لو عندي شكوى وWE ماحلتهاش، أشتكي لمين؟",
+    "expected": "answer",
+    "topic": "Support & Contract Terms"
+  },
+  {
+    "id": "T33",
+    "question": "أسعار أرقام WE المميزة والذهبية والفضية كام؟",
+    "expected": "not_found",
+    "topic": "Unsupported: premium numbers"
+  },
+  {
+    "id": "T34",
+    "question": "عايز جدول كامل بأسعار كل باقات الإنترنت للموبايل بالجنيه والجيجات.",
+    "expected": "not_found",
+    "topic": "Unsupported: complete mobile package prices"
+  },
+  {
+    "id": "T35",
+    "question": "هل فيه تغطية WE 5G في عنوان بيتي بالتحديد؟",
+    "expected": "not_found",
+    "topic": "Unsupported: address-specific coverage"
+  },
+  {
+    "id": "T36",
+    "question": "في عطل حالي في شبكة WE في منطقتي دلوقتي؟",
+    "expected": "not_found",
+    "topic": "Unsupported: live outage"
+  },
+  {
+    "id": "T37",
+    "question": "هل ينفع أنقل ملكية الخط الأرضي بتوكيل رسمي من غير حضور الطرفين؟",
+    "expected": "not_found",
+    "topic": "Unsupported: power of attorney"
+  },
+  {
+    "id": "T38",
+    "question": "كام سعر مكالمة التجوال من مصر إلى اليابان بالدقيقة؟",
+    "expected": "not_found",
+    "topic": "Unsupported: exact roaming rate"
+  },
+  {
+    "id": "T39",
+    "question": "إيه أفضل موبايل أندرويد أشتريه في حدود 15 ألف جنيه؟",
+    "expected": "not_found",
+    "topic": "Out of domain: shopping advice"
+  },
+  {
+    "id": "T40",
+    "question": "اشرحلي طريقة عمل الـ machine learning والفرق بين classification و regression.",
+    "expected": "not_found",
+    "topic": "Out of domain: general knowledge"
+  }
+]

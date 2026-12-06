@@ -1,6 +1,8 @@
 """
 eval/rag_test.py -- اختبار الـ retrieval (دور 3)
-بيجرّب 3 أنماط (lexical / dense / hybrid) ويقارن بينهم، وبعدين يعرض تفاصيل أحسن نمط.
+1) بيقارن الأنماط (lexical / dense / hybrid)
+2) بيعمل threshold sweep: لكل threshold بيقيس كام سؤال جوه الـ FAQ لسه بيتجاوب
+   وكام سؤال برا الـ FAQ بيتم رفضه، وبيقترح أنسب رقم.
 تشغيل من فولدر المشروع:   python -m eval.rag_test
 """
 import json
@@ -18,20 +20,24 @@ rag.build_index()
 
 
 def evaluate(mode):
-    hits, in_scores, times, rows = 0, [], [], []
+    rows, times = [], []
     for item in Q["in_faq"]:
         t = time.time()
-        res = rag.retrieve(item["question"], k=3, mode=mode)
+        res = rag.retrieve(item["question"], k=3, mode=mode, min_score=0)  # min_score=0: نشوف كل الـ scores
         times.append(time.time() - t)
         ids = [r["source_id"] for r in res]
-        ok = item["expected_source_id"] in ids
-        hits += ok
-        in_scores.append(res[0]["score"])
-        rows.append((ok, res[0]["score"], item, ids))
-    out_scores = [rag.retrieve(i["question"], k=3, mode=mode)[0]["score"] for i in Q["out_of_faq"]]
-    return {"mode": mode, "hits": hits, "n": len(Q["in_faq"]), "time": st.mean(times),
-            "in_min": min(in_scores), "in_avg": st.mean(in_scores),
-            "out_max": max(out_scores), "out_avg": st.mean(out_scores), "rows": rows}
+        rows.append({"ok": item["expected_source_id"] in ids, "top": res[0]["score"],
+                     "item": item, "ids": ids})
+    out_rows = []
+    for item in Q["out_of_faq"]:
+        res = rag.retrieve(item["question"], k=3, mode=mode, min_score=0)
+        out_rows.append({"top": res[0]["score"], "question": item["question"], "id": res[0]["source_id"]})
+    n = len(rows)
+    ins = [r["top"] for r in rows]
+    outs = [r["top"] for r in out_rows]
+    return {"mode": mode, "hits": sum(r["ok"] for r in rows), "n": n, "time": st.mean(times),
+            "in_min": min(ins), "in_avg": st.mean(ins), "out_max": max(outs), "out_avg": st.mean(outs),
+            "rows": rows, "out_rows": out_rows}
 
 
 modes = ["lexical"]
@@ -49,17 +55,33 @@ for r in results:
           f"{r['in_min']:.2f}/{r['in_avg']:.2f}      {r['out_max']:.2f}/{r['out_avg']:.2f}")
 
 best = max(results, key=lambda r: (r["hits"], r["mode"] == "hybrid"))
-print(f"\n=== تفاصيل أحسن نمط: {best['mode']} ===")
-for ok, score, item, ids in best["rows"]:
-    print(("OK  " if ok else "MISS"), f"{score:.3f}", item["question"], "->", ids,
-          "" if ok else f"(المتوقع {item['expected_source_id']})")
+n_in, n_out = len(best["rows"]), len(best["out_rows"])
 
+print(f"\n=== تفاصيل أحسن نمط: {best['mode']} ===")
+for r in best["rows"]:
+    print(("OK  " if r["ok"] else "MISS"), f"{r['top']:.3f}", r["item"]["question"], "->", r["ids"],
+          "" if r["ok"] else f"(المتوقع {r['item']['expected_source_id']})")
+
+print("\n=== أسئلة برا الـ FAQ (المفروض تترفض) ===")
+for r in sorted(best["out_rows"], key=lambda x: -x["top"]):
+    print(f"{r['top']:.3f}", r["question"], "->", r["id"])
+
+print(f"\n=== threshold sweep (النمط: {best['mode']}) ===")
+print(f"{'threshold':<10} {'جوه FAQ اتجاوب صح':<22} {'برا FAQ اترفض':<16} {'التوازن'}")
+sweep = []
+t = 0.20
+while t <= 0.751:
+    kept = sum(1 for r in best["rows"] if r["ok"] and r["top"] >= t) / n_in      # اتجاوب والنتيجة الصح موجودة
+    rejected = sum(1 for r in best["out_rows"] if r["top"] < t) / n_out           # اترفض صح
+    sweep.append((t, kept, rejected, (kept + rejected) / 2))
+    print(f"{t:<10.2f} {kept:<22.0%} {rejected:<16.0%} {(kept + rejected) / 2:.0%}")
+    t += 0.05
+
+# أنسب threshold: أعلى توازن، ولو اتساووا ناخد الأقل (بنفضّل نجاوب على نرفض سؤال صح)
+bt = max(sweep, key=lambda s: (round(s[3], 4), -s[0]))
 print("\n=== النتيجة ===")
 print(f"أحسن نمط = {best['mode']}   hit@3 = {best['hits']}/{best['n']} = {best['hits'] / best['n']:.0%}   (الهدف 85%+)")
-print(f"متوسط زمن retrieve = {best['time']:.3f} ثانية   (الهدف أقل من 1 ثانية)")
-print(f"top score جوه الـ FAQ : min={best['in_min']:.3f}  avg={best['in_avg']:.3f}")
-print(f"top score برا الـ FAQ : max={best['out_max']:.3f}  avg={best['out_avg']:.3f}")
-if best["in_avg"] > best["out_avg"]:
-    mid = (best["in_avg"] + best["out_avg"]) / 2
-    print(f"threshold مقترح لدور 4 ≈ {mid:.2f} (بين متوسط برا {best['out_avg']:.2f} ومتوسط جوه {best['in_avg']:.2f})")
-print("لتثبيت النمط الأحسن:  $env:RAG_MODE=\"" + best["mode"] + "\"  (أو في .env: RAG_MODE=" + best["mode"] + ")")
+print(f"متوسط زمن retrieve = {best['time']:.3f} ثانية")
+print(f"threshold الأنسب من الجدول = {bt[0]:.2f}  (جوه FAQ اتجاوب {bt[1]:.0%} / برا FAQ اترفض {bt[2]:.0%})")
+print(f'لتثبيته:  $env:RAG_MIN_SCORE="{bt[0]:.2f}"   (أو في .env: RAG_MIN_SCORE={bt[0]:.2f})')
+print("ملحوظة: الأسئلة برا الـ FAQ عددها قليل، زوّديها في eval/rag_questions.json علشان الرقم يبقى أوثق.")
