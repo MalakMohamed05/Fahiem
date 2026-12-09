@@ -1,4 +1,4 @@
-import base64
+﻿import base64
 import os
 import re
 import sys
@@ -51,6 +51,7 @@ TEXT = {
     "ticket_waiting": "تم إرسال طلبك لفريق خدمة العملاء، وهنبلغك أول ما يتم الرد.",
     "no_reply_yet": "لسه مفيش رد جديد على تذكرتك. تقدر تحدّث الحالة بعد شوية.",
     "agent_label": "خدمة العملاء",
+    "agent_portal": "🎧 لوحة الموظف",
     "source": "المصدر",
     "faq_source": "الأسئلة الشائعة – السؤال رقم",
     "done_title": "سعداء إننا قدرنا نساعدك! 💚",
@@ -60,6 +61,11 @@ TEXT = {
     "ticket_error": "حصلت مشكلة وإحنا بنحوّلك لخدمة العملاء. محادثتك محفوظة، جرّب تاني بعد لحظات.",
     "refresh_error": "مقدرناش نتابع حالة التذكرة دلوقتي. جرّب تاني بعد شوية.",
 }
+
+AGENT_PORTAL_URL = os.getenv(
+    "AGENT_PORTAL_URL",
+    "http://depi-support-chat-alb-1876491395.us-east-1.elb.amazonaws.com/agent",
+)
 
 TOPICS = ["الباقات والعروض", "الفواتير والرصيد", "مشاكل الإنترنت", "مشكلة أخرى"]
 OTHER_ISSUE = "مشكلة أخرى"
@@ -183,6 +189,17 @@ html, body, .stApp p, .stApp div, .stApp button, .stApp textarea, .stApp input, 
     font-weight: 600;
 }
 .stButton button:hover { border-color: var(--primary); background: var(--button-hover); color: var(--primary); }
+.stLinkButton a {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--button);
+    color: var(--button-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+.stLinkButton a:hover { border-color: var(--primary); background: var(--button-hover); color: var(--primary); }
+.stLinkButton { margin-top: 8px; }
 .st-key-solved button { background: var(--primary); color: #fff; border-color: var(--primary); }
 .st-key-solved button:hover { background: var(--primary-dark); color: #fff; }
 
@@ -457,6 +474,13 @@ def main():
                 TEXT["placeholder_locked"] if locked else TEXT["placeholder"],
                 disabled=locked,
             )
+            if hasattr(st, "link_button"):
+                st.link_button(TEXT["agent_portal"], AGENT_PORTAL_URL)
+            else:
+                st.markdown(
+                    f"<a href='{AGENT_PORTAL_URL}' target='_blank'>{TEXT['agent_portal']}</a>",
+                    unsafe_allow_html=True,
+                )
 
     if prompt:
         send_question(prompt)
