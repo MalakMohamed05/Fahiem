@@ -522,6 +522,15 @@ def send_ticket_message(text):
         ss.ticket_status = "waiting"
 
 
+def awaiting_agent(t):
+    """آخر رسالة في التذكرة من مين؟ لو الموظف آخر واحد كتب، يبقى إحنا مش مستنيينه."""
+    conv = t.get("conversation") or []
+    if any((m.get("role") or "") == "agent" for m in conv):
+        return (conv[-1].get("role") or "") != "agent"
+    # تذاكر قديمة: الرد متسجل في replies بس ومش موجود في المحادثة
+    return not ticket_replies(t)
+
+
 def refresh_ticket():
     ss.notice = ss.error = None
     with st.spinner(CHAT["spin_poll"]):
@@ -546,10 +555,12 @@ def refresh_ticket():
         ss.agent_seen = len(replies)
     if closed:
         ss.ticket_status = "closed"
-    elif replies:
-        ss.ticket_status = "answered"
-    else:
+    elif awaiting_agent(t):
+        # العميل هو اللي كتب آخر حاجة (أو لسه مفيش رد خالص) -> قيد الانتظار
+        ss.ticket_status = "waiting"
         ss.notice = "no_reply"
+    else:
+        ss.ticket_status = "answered"
 
 
 AVATARS = {"user": ":material/person:", "bot": ":material/smart_toy:", "agent": ":material/headset_mic:"}
