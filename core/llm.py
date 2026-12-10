@@ -162,6 +162,53 @@ SOURCE RULES
 58. If no FAQ source supports the answer, return NOT_FOUND with empty sources.
 
 ==============================
+COLLOQUIAL WORDING AND NOT_FOUND
+==============================
+
+59. The customer may write in Egyptian colloquial Arabic while the FAQ is written
+    in formal Arabic. If a provided source clearly addresses the same service and
+    the same situation in different wording, answer from it.
+60. Before returning NOT_FOUND, check every provided source: does any of them
+    address the same service and the same situation? If one does, answer from it,
+    even when its wording differs from the customer's.
+61. NOT_FOUND is for when no provided source addresses the customer's situation at
+    all. It is not for when the wording differs, or when a source states the rule
+    formally instead of conversationally.
+
+==============================
+CONVERSATION HISTORY
+==============================
+
+62. Previous turns of this conversation may be given to you above the current
+    question. Use them ONLY to understand what the current question refers to:
+    pronouns, ellipsis, and follow-ups such as "وباقتها؟", "وبتكلف كام؟",
+    "طب لو مش عايز", "وكمان".
+63. Conversation history is NOT a source of facts. Never take a price, a fee,
+    a duration, a procedure, a condition, or any other detail from an earlier
+    turn, even if that turn stated it clearly.
+64. Every fact in the answer must be supported by the FAQ CONTEXT given with the
+    current question. If the current FAQ CONTEXT does not support it, return
+    NOT_FOUND even when an earlier turn mentioned it.
+65. The FAQ CONTEXT was retrieved for the current question. Use whichever
+    source in it answers the current question, even when that source was also
+    used in an earlier turn, and never use a source that is not in it.
+66. If the current question is a follow-up, first work out what it refers to
+    from the conversation, then answer from the FAQ CONTEXT of this turn. The
+    record that answers a follow-up is often a different record from the one
+    that answered the earlier turn; that is expected.
+67. When the conversation has already named the service, the answer must come
+    from the source that addresses that same service and situation, not from a
+    source that only looks similar. If the sources in the FAQ CONTEXT cover
+    different services, answer only about the service the conversation is
+    about, and never carry over another service's price, code, or procedure.
+68. Do not repeat an earlier answer word for word. Answer the current question.
+69. If the current question opens a new topic that the current FAQ CONTEXT does
+    not address, return NOT_FOUND. Do not continue the earlier topic.
+70. A follow-up that cannot be answered from the current FAQ CONTEXT is
+    NOT_FOUND, exactly like a first-turn question. Never answer it from memory
+    of the conversation.
+
+==============================
 OUTPUT FORMAT
 ==============================
 
@@ -196,7 +243,37 @@ and provide an appropriate reason.
 
 
 # =========================================================
-# 3. COMMON RESPONSES
+# 3. CONVERSATION MEMORY LIMITS
+# =========================================================
+
+# Groq's free tier is 200k tokens/day and ~8k tokens/min for gpt-oss-120b, and
+# the system prompt plus one turn's FAQ context already takes most of a request.
+# These caps keep a request that carries history inside roughly the same budget
+# as one without it, so memory costs no extra questions per day.
+MAX_HISTORY_TURNS = 6              # last 3 exchanges (user + assistant)
+MAX_HISTORY_MESSAGE_CHARS = 350    # one long answer cannot eat the whole block
+MAX_HISTORY_CHARS = 1000           # hard ceiling for the whole history block
+
+# Retrieval always runs on the current question first, and those results are
+# always kept. A short follow-up such as "وبتكلف كام؟" is the one case where that
+# is not enough: on its own it either matches nothing ("وهي بكام؟" -> []) or it
+# matches a wrong record by accident ("وبتكلف كام؟" -> bil-014, the detailed-bill
+# fee). So when the question reads as a follow-up, a second retrieval adds
+# candidates for the previous customer turn plus the current question. Nothing
+# from the first retrieval is dropped, and every fact still has to come from the
+# FAQ CONTEXT. History is never used as an answer source.
+# Set to False for the strict "current question only" behaviour.
+HISTORY_REFERENCE_RETRIEVAL = True
+MAX_FOLLOWUP_CHUNKS = 4
+
+# Openers of an Egyptian Arabic follow-up, and the length below which a question
+# counts as a follow-up even without one.
+FOLLOWUP_PREFIXES = ("و", "ف", "طب", "كمان", "وبعدين", "يعني")
+FOLLOWUP_MAX_WORDS = 6
+
+
+# =========================================================
+# 4. COMMON RESPONSES
 # =========================================================
 
 NO_ANSWER_MESSAGE = (
@@ -244,7 +321,7 @@ HUMAN_REQUEST_PHRASES = [
 
 
 # =========================================================
-# 4. TEXT NORMALIZATION
+# 5. TEXT NORMALIZATION
 # =========================================================
 
 def _normalize_text(text):
@@ -266,7 +343,7 @@ def _normalize_text(text):
 
 
 # =========================================================
-# 5. GREETING AND HUMAN REQUEST DETECTION
+# 6. GREETING AND HUMAN REQUEST DETECTION
 # =========================================================
 
 def is_greeting(question):
@@ -294,7 +371,139 @@ def is_human_requested(question):
 
 
 # =========================================================
-# 6. EXCEPTION VALIDATION
+# 7. CONVERSATION HISTORY HELPERS
+# =========================================================
+
+def _history_role(message):
+    """Map a caller role onto the two roles the chat API accepts."""
+
+    role = str(message.get("role", "")).strip().lower()
+
+    if role in ("user", "human", "customer"):
+        return "user"
+
+    if role in ("assistant", "bot", "ai", "agent"):
+        return "assistant"
+
+    return None
+
+
+def _clean_history(history):
+    """
+    Turn the caller's history into bounded user/assistant turns.
+
+    - keeps only user and assistant turns with non-empty text
+    - truncates a single message to MAX_HISTORY_MESSAGE_CHARS
+    - keeps the newest MAX_HISTORY_TURNS turns
+    - drops the oldest turns first until the block fits MAX_HISTORY_CHARS
+    - makes sure the block starts with a customer turn
+    """
+
+    if not isinstance(history, (list, tuple)):
+        return []
+
+    turns = []
+
+    for message in history:
+        if not isinstance(message, dict):
+            continue
+
+        role = _history_role(message)
+
+        if role is None:
+            continue
+
+        content = message.get("content")
+
+        if not isinstance(content, str):
+            continue
+
+        content = content.strip()
+
+        if not content:
+            continue
+
+        if len(content) > MAX_HISTORY_MESSAGE_CHARS:
+            content = content[:MAX_HISTORY_MESSAGE_CHARS].rstrip() + "…"
+
+        turns.append({"role": role, "content": content})
+
+    turns = turns[-MAX_HISTORY_TURNS:]
+
+    total_chars = sum(len(turn["content"]) for turn in turns)
+
+    while turns and total_chars > MAX_HISTORY_CHARS:
+        total_chars -= len(turns[0]["content"])
+        turns.pop(0)
+
+    while turns and turns[0]["role"] != "user":
+        turns.pop(0)
+
+    return turns
+
+
+def _last_user_text(turns):
+    """The most recent customer turn, used only to resolve a follow-up."""
+
+    for turn in reversed(turns):
+        if turn["role"] == "user":
+            return turn["content"]
+
+    return ""
+
+
+def _merge_chunks(primary, extra, limit):
+    """
+    Union of two retrievals, best score first, one chunk per source id.
+
+    primary (the current question) is never dropped in favour of extra
+    (the follow-up reference), so a previous turn can only add candidates.
+    """
+
+    merged, seen = [], set()
+
+    for chunk in list(primary) + list(extra):
+        source_id = chunk.get("source_id")
+
+        if source_id in seen:
+            continue
+
+        seen.add(source_id)
+        merged.append(chunk)
+
+    merged.sort(key=lambda chunk: chunk.get("score", 0.0), reverse=True)
+
+    return merged[:limit]
+
+
+def _looks_like_followup(question):
+    """
+    Decide whether a question that retrieved nothing is a follow-up that needs
+    the previous turn to be understood. Kept deliberately narrow: a short
+    question that opens with a conjunction or is no more than two words.
+    """
+
+    normalized_question = _normalize_text(question)
+
+    if not normalized_question:
+        return False
+
+    words = normalized_question.split()
+
+    if len(words) > FOLLOWUP_MAX_WORDS:
+        return False
+
+    if len(words) <= 2:
+        return True
+
+    return any(
+        normalized_question.startswith(_normalize_text(prefix))
+        for prefix in FOLLOWUP_PREFIXES
+    )
+
+
+# =========================================================
+# 8. EXCEPTION VALIDATION
 # =========================================================
 
 def has_uncovered_exception(question, retrieved_chunks):
@@ -335,7 +544,7 @@ def has_uncovered_exception(question, retrieved_chunks):
 
 
 # =========================================================
-# 7. JSON EXTRACTION AND VALIDATION
+# 9. JSON EXTRACTION AND VALIDATION
 # =========================================================
 
 def _extract_json_dict(raw_text):
@@ -371,16 +580,17 @@ def _extract_json_dict(raw_text):
 
 
 # =========================================================
-# 8. MAIN RESPONSE GENERATION
+# 10. MAIN RESPONSE GENERATION
 # =========================================================
 
-def generate_response(question):
+def generate_response(question, history=None):
     """
     Generate a customer support response using:
     - Input validation
     - Human request detection
     - Greeting detection
-    - RAG retrieval
+    - Bounded conversation history
+    - RAG retrieval on the current question
     - Exception validation
     - Groq LLM
     - JSON parsing
@@ -420,7 +630,11 @@ def generate_response(question):
             reason="greeting"
         )
 
-    # Step 4: Retrieve FAQ context
+    # Step 4: Prepare the bounded conversation history
+
+    history_turns = _clean_history(history)
+
+    # Step 5: Retrieve FAQ context for the current question
 
     try:
         retrieved_chunks = rag.retrieve(
@@ -438,6 +652,34 @@ def generate_response(question):
             reason="retrieval_error"
         )
 
+    # Step 5b: A short follow-up ("وبتكلف كام؟") needs the previous customer
+    # turn to point retrieval at the right record. The current question's own
+    # results stay in place; this only adds candidates next to them.
+    if (
+        HISTORY_REFERENCE_RETRIEVAL
+        and history_turns
+        and _looks_like_followup(question)
+    ):
+        previous_question = _last_user_text(history_turns)
+
+        if previous_question:
+            try:
+                reference_chunks = rag.retrieve(
+                    query=f"{previous_question} {question}",
+                    k=3
+                )
+
+            except Exception as error:
+                print(f"[RAG] Follow-up Retrieval Error: {type(error).__name__}: {error}")
+                reference_chunks = []
+
+            if reference_chunks:
+                retrieved_chunks = _merge_chunks(
+                    retrieved_chunks,
+                    reference_chunks,
+                    MAX_FOLLOWUP_CHUNKS
+                )
+
     if not retrieved_chunks:
         return LLMResponse(
             answer=NO_ANSWER_MESSAGE,
@@ -446,7 +688,7 @@ def generate_response(question):
             reason="not_found_in_kb"
         )
 
-    # Step 5: Check for uncovered exceptions
+    # Step 6: Check for uncovered exceptions
 
     if has_uncovered_exception(question, retrieved_chunks):
         return LLMResponse(
@@ -484,28 +726,35 @@ def generate_response(question):
             reason="retrieval_error"
         )
 
-    # Step 7: Call Groq LLM
+    # Step 8: Call Groq LLM
 
     try:
         client = get_llm_client()
+
+        messages = [
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT
+            }
+        ]
+
+        messages.extend(history_turns)
+
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    f"FAQ CONTEXT:\n{context}\n\n"
+                    f"CUSTOMER QUESTION:\n{question}"
+                )
+            }
+        )
 
         response = client.chat.completions.create(
             model=MODEL_NAME,
             temperature=0.2,
             timeout=30,
-            messages=[
-                {
-                    "role": "system",
-                    "content": SYSTEM_PROMPT
-                },
-                {
-                    "role": "user",
-                    "content": (
-                        f"FAQ CONTEXT:\n{context}\n\n"
-                        f"CUSTOMER QUESTION:\n{question}"
-                    )
-                }
-            ]
+            messages=messages
         )
 
         raw_response = response.choices[0].message.content
@@ -520,7 +769,7 @@ def generate_response(question):
             reason="llm_api_error"
         )
 
-    # Step 8: Parse JSON response
+    # Step 9: Parse JSON response
 
     try:
         parsed_data = _extract_json_dict(raw_response)
@@ -542,7 +791,7 @@ def generate_response(question):
             reason="invalid_llm_response"
         )
 
-    # Step 9: Pydantic validation
+    # Step 10: Pydantic validation
 
     try:
         validated_response = LLMResponse.model_validate(parsed_data)
@@ -557,7 +806,7 @@ def generate_response(question):
             reason="llm_validation_error"
         )
 
-    # Step 10: Filter source IDs
+    # Step 11: Filter source IDs
 
     valid_sources = [
         source_id
@@ -572,7 +821,7 @@ def generate_response(question):
         reason=validated_response.reason
     )
 
-    # Step 11: Handle NOT_FOUND
+    # Step 12: Handle NOT_FOUND
 
     if validated_response.answer.strip().upper() == "NOT_FOUND":
         return LLMResponse(
@@ -582,13 +831,13 @@ def generate_response(question):
             reason=validated_response.reason or "not_found_in_kb"
         )
 
-    # Step 12: Return final response
+    # Step 13: Return final response
 
     return validated_response
 
 
 # =========================================================
-# 9. PUBLIC ANSWER FUNCTION
+# 11. PUBLIC ANSWER FUNCTION
 # =========================================================
 
 def answer(text, history=None):
@@ -596,11 +845,13 @@ def answer(text, history=None):
     Public function used by the application.
     Returns a dictionary compatible with the existing interface.
 
-    Note: history is currently accepted for interface compatibility,
-    but conversation memory has not been implemented yet.
+    history is the conversation so far, as sent by chat.py's history_for_llm():
+    a list of {"role": "user" | "assistant", "content": "..."}. It is bounded
+    by MAX_HISTORY_TURNS / MAX_HISTORY_MESSAGE_CHARS / MAX_HISTORY_CHARS, is
+    used only to resolve references and follow-ups, and never supplies facts.
     """
 
-    result = generate_response(text)
+    result = generate_response(text, history=history)
 
     if hasattr(result, "model_dump"):
         return result.model_dump()
@@ -614,4 +865,5 @@ def answer(text, history=None):
         "needs_human": result.needs_human,
         "reason": result.reason
     }
+
 

@@ -91,13 +91,19 @@ def _make_chunks():
     chunks = []
 
     def add(chunk_text, rec):
+        # نص السياق اللي بيروح للموديل: السؤال + الإجابة + الصياغات البديلة.
+        # الـ "chunk" (اللي بيتبني عليه الـ index) ما اتغيرش، فالاسترجاع والـ scores زي ما هما.
+        paras = rec.get("paraphrases") or []
+        text = f"{rec['question']}\n{rec['answer']}"
+        if paras:
+            text += "\n" + "\n".join(paras)
         chunks.append({
             "chunk": chunk_text,
             "source_id": rec["id"],
             "category": rec.get("category", ""),
             "question": rec["question"],
             "answer": rec["answer"],
-            "text": f"{rec['question']}\n{rec['answer']}",
+            "text": text,
         })
 
     for rec in _load_kb():
