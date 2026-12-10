@@ -6,6 +6,8 @@ core/tickets.py  -  نظام التذاكر (دور 6)
     get_ticket(ticket_id)               -> dict | None
     list_tickets(status=None)           -> list[dict]   (الأحدث الأول)
     reply_ticket(ticket_id, text)       -> dict
+    list_replies(ticket_id)             -> list[dict]   (كل ردود الموظف بالترتيب)
+    append_message(ticket_id, role, text) -> dict       (رسالة جديدة في محادثة التذكرة)
     close_ticket(ticket_id)             -> dict
 
 التخزين:
@@ -14,7 +16,14 @@ core/tickets.py  -  نظام التذاكر (دور 6)
 
 شكل التذكرة (JSON):
     {ticket_id, created_at, status ("open"/"closed"), reason,
-     conversation: [{role, content, time}], agent_reply, closed_at}
+     conversation: [{role, content, time}],
+     replies: [{text, time}],        <- كل ردود الموظف بالترتيب (الأقدم الأول)
+     agent_reply,                    <- آخر رد فقط (متوافق مع أي كود قديم)
+     closed_at}
+
+ملاحظة: قبل التعديل كان الرد بيتخزن في خانة واحدة (agent_reply) وكل رد جديد
+بيمسح اللي قبله. دلوقتي الردود بتتخزن في ليستة replies، وagent_reply بيفضل
+شغال وبياخد آخر رد علشان أي كود قديم يقرا منه زي الأول.
 """
 import json
 import os
@@ -91,6 +100,21 @@ def _all_ids() -> list:
     return [n for n in names if _ID_RE.match(n)]
 
 
+def _replies(ticket: dict) -> list:
+    """كل ردود الموظف بالترتيب.
+
+    بتصلّح التذاكر القديمة اللي اتخزن فيها رد واحد بس في agent_reply،
+    فترجّعه كأنه أول رد في الليستة بدل ما يضيع.
+    """
+    reps = ticket.get("replies")
+    reps = [r for r in reps if isinstance(r, dict)] if isinstance(reps, list) else []
+    if not reps:
+        old = (ticket.get("agent_reply") or "").strip()
+        if old:
+            reps = [{"text": old, "time": ticket.get("closed_at") or ticket.get("created_at") or ""}]
+    return reps
+
+
 # ---------- الدوال العامة ----------
 def create_ticket(conversation: list, reason: str) -> str:
     """بتعمل تذكرة جديدة (open) وترجّع الـ id بتاعها."""
@@ -101,6 +125,7 @@ def create_ticket(conversation: list, reason: str) -> str:
         "status": "open",
         "reason": reason or "",
         "conversation": list(conversation or []),
+        "replies": [],
         "agent_reply": None,
         "closed_at": None,
     }
@@ -127,8 +152,20 @@ def list_tickets(status: str = None) -> list:
     return tickets
 
 
+def list_replies(ticket_id: str) -> list:
+    """كل ردود الموظف على التذكرة، الأقدم الأول."""
+    ticket = _read(ticket_id)
+    if ticket is None:
+        raise KeyError(f"التذكرة مش موجودة: {ticket_id}")
+    return _replies(ticket)
+
+
 def reply_ticket(ticket_id: str, text: str) -> dict:
-    """الموظف بيكتب رد على تذكرة مفتوحة."""
+    """الموظف بيكتب رد على تذكرة مفتوحة.
+
+    الرد بيتضاف لليستة replies (مش بيستبدل اللي قبله)،
+    وagent_reply بيتحدث بآخر رد علشان التوافق مع الكود القديم.
+    """
     text = (text or "").strip()
     if not text:
         raise ValueError("الرد فاضي")
@@ -137,7 +174,39 @@ def reply_ticket(ticket_id: str, text: str) -> dict:
         raise KeyError(f"التذكرة مش موجودة: {ticket_id}")
     if ticket["status"] == "closed":
         raise ValueError("التذكرة مقفولة")
+    stamp = _now()
+    replies = _replies(ticket)
+    replies.append({"text": text, "time": stamp})
+    ticket["replies"] = replies
     ticket["agent_reply"] = text
+    # الرد بيتسجل كمان في المحادثة نفسها علشان الترتيب يفضل صح
+    conv = ticket.get("conversation")
+    if not isinstance(conv, list):
+        conv = []
+    conv.append({"role": "agent", "content": text, "time": stamp})
+    ticket["conversation"] = conv
+    _write(ticket)
+    return ticket
+
+
+def append_message(ticket_id: str, role: str, text: str) -> dict:
+    """بتضيف رسالة لمحادثة التذكرة (من العميل أو الموظف) بوقتها.
+
+    role: "user" للعميل، "assistant" لأي رد تلقائي.
+    """
+    text = (text or "").strip()
+    if not text:
+        raise ValueError("الرسالة فاضية")
+    ticket = _read(ticket_id)
+    if ticket is None:
+        raise KeyError(f"التذكرة مش موجودة: {ticket_id}")
+    if ticket.get("status") == "closed":
+        raise ValueError("التذكرة مقفولة")
+    conv = ticket.get("conversation")
+    if not isinstance(conv, list):
+        conv = []
+    conv.append({"role": role or "user", "content": text, "time": _now()})
+    ticket["conversation"] = conv
     _write(ticket)
     return ticket
 
