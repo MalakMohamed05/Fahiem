@@ -75,8 +75,9 @@ CHAT = {
     "done_t": "سعداء إننا قدرنا نساعدك! 💚",
     "done_p": "تم إنهاء المحادثة بنجاح.",
     "again": "ابدأ محادثة جديدة",
+    "disclaimer": "ممكن بعض الإجابات تكون غير دقيقة. لو سؤالك معقد أو الإجابة مش صحيحة، يُفضّل التواصل مع خدمة العملاء.",
 }
-SUGGESTIONS = ["الباقات والعروض", "الفواتير والرصيد", "مشاكل الإنترنت", "مشكلة أخرى"]
+SUGGESTIONS = ["إيه العروض الحالية؟", "إزاي أعرف رصيدي؟", "الراوتر باظ، الشركة مسؤولة؟", "مشكلة أخرى"]
 OTHER_ISSUE = "مشكلة أخرى"
 
 TICKET_STATES = {
@@ -205,6 +206,7 @@ div:has(> .st-key-alistbody){ height:calc(100vh - 340px) !important; min-height:
 [data-testid="stChatMessageContent"] li p{ margin:0; }
 [data-testid="stChatMessageContent"] [data-testid="stVerticalBlock"]{ gap:0 !important; }
 .meta{ font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.4; }
+.disclaimer{ font-size:11px; color:var(--muted); opacity:.8; text-align:center; line-height:1.55; margin:2px 0 6px; padding-top:8px; border-top:1px dashed var(--border); }
 [data-testid="stChatMessage"]:has(.mk-user) .meta{ color:rgba(255,255,255,.8); }
 .src{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 10px; margin-top:10px; font-size:12.5px; color:var(--muted); }
 .src b{ color:var(--text); font-weight:700; }
@@ -701,6 +703,7 @@ def render_chat():
         if not ss.resolved:
             ticket_open = bool(ss.ticket_id) and ss.ticket_status != "closed"
             with foot:
+                st.markdown(f'<div class="disclaimer">{esc(CHAT["disclaimer"])}</div>', unsafe_allow_html=True)
                 prompt = st.chat_input(
                     CHAT["placeholder_ticket"] if ticket_open
                     else (CHAT["placeholder_locked"] if ss.ticket_id else CHAT["placeholder"]),
