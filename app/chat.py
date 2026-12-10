@@ -206,7 +206,7 @@ div:has(> .st-key-alistbody){ height:calc(100vh - 340px) !important; min-height:
 [data-testid="stChatMessageContent"] li p{ margin:0; }
 [data-testid="stChatMessageContent"] [data-testid="stVerticalBlock"]{ gap:0 !important; }
 .meta{ font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.4; }
-.disclaimer{ font-size:11px; color:var(--muted); opacity:.8; text-align:center; line-height:1.55; margin:2px 0 6px; padding-top:8px; border-top:1px dashed var(--border); }
+.disclaimer{ display:block; font-size:11px; color:var(--muted); opacity:.85; text-align:center; line-height:18px; margin:8px 0 16px; padding-top:7px; border-top:1px dashed var(--border); }
 [data-testid="stChatMessage"]:has(.mk-user) .meta{ color:rgba(255,255,255,.8); }
 .src{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 10px; margin-top:10px; font-size:12.5px; color:var(--muted); }
 .src b{ color:var(--text); font-weight:700; }
