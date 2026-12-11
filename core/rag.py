@@ -241,6 +241,27 @@ _MOCK = [
 ]
 
 
+# ---------------------------------------------------------------- فلتر المنافسين
+# أي سؤال عن شركة اتصالات تانية (فودافون / اتصالات / اورنج) مالوش إجابة في الـ FAQ بتاعنا،
+# وكان بيعدّي الـ threshold عادي (سعر خط فودافون = 0.56) فيوصل للموديل ويبقى ردّه غير مضمون.
+# الفلتر بيرجّع [] قبل أي scoring، فالرد يبقى الـ fallback الرسمي بدل تخمين أو مقارنة أسعار.
+# يتقفل بـ RAG_COMPETITOR_GUARD=0.
+_COMPETITOR_RE = re.compile(
+    r"(?<![\u0621-\u064A])("
+    r"فودافون|اتصالات|اورنج|أورنج|اورانج|"
+    r"vodafone|etisalat|orange"
+    r")(?![\u0621-\u064A])",
+    re.IGNORECASE,
+)
+
+
+def _is_competitor_query(query: str) -> bool:
+    """True لو السؤال عن منافس (شركة اتصالات تانية) مش عن WE."""
+    if os.getenv("RAG_COMPETITOR_GUARD", "1") == "0":
+        return False
+    return bool(_COMPETITOR_RE.search(query or ""))
+
+
 def retrieve(query: str, k: int = 3, mode: str | None = None, min_score: float | None = None,
              category: str | list[str] | None = None) -> list[dict]:
     """يرجع أقرب k سجلات: [{text, source_id, score, category, question, answer}] من الأعلى للأقل.
@@ -251,6 +272,9 @@ def retrieve(query: str, k: int = 3, mode: str | None = None, min_score: float |
       فبنجيب أقرب k جوه الفئة دي، مش بنقص من أول k عامة.
     - mode: lexical | dense | hybrid (الافتراضي من RAG_MODE).
     """
+    if _is_competitor_query(query):
+        return []
+
     cats = None if category is None else ({category} if isinstance(category, str) else set(category))
 
     if _use_mock():
