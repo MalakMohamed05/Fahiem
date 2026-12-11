@@ -80,10 +80,16 @@ Create a `.env` file in the repository root and set your configuration values:
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
-RAG_MIN_SCORE=0.45
+RAG_MODE=lexical
+RAG_MIN_SCORE=0.39
 RAG_USE_S3=0
-S3_BUCKET_NAME=your_s3_bucket_name
+S3_BUCKET=your_s3_bucket_name
+AGENT_PASSWORD=your_agent_password
 ```
+
+> These are the values the shipped system was evaluated with (`RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`). Keep them to reproduce the numbers in the evaluation section.
+>
+> `S3_BUCKET` is read by `core/s3.py` as `AWS_S3_BUCKET` or `S3_BUCKET`. With `RAG_USE_S3=0` nothing is read from or written to S3, so the bucket name can stay a placeholder locally.
 
 > Optional: set `HF_TOKEN` for higher Hugging Face Hub download rate limits.
 >
@@ -92,8 +98,10 @@ S3_BUCKET_NAME=your_s3_bucket_name
 ### 3. Build the Index and Run Streamlit Locally
 ```bash
 python -c "from core.rag import build_index; build_index()"
-streamlit run app.py
+streamlit run app/chat.py
 ```
+
+> The agent dashboard is the second Streamlit page, `app/pages/agent.py`. It appears in the sidebar and asks for `AGENT_PASSWORD`.
 
 ## Terraform & AWS Deployment
 
