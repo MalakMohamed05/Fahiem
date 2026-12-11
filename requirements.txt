@@ -1,10 +1,9 @@
-﻿streamlit
+streamlit>=1.30
 boto3
 numpy
 scikit-learn
 faiss-cpu
 sentence-transformers
 groq
-google-genai
 python-dotenv
 pydantic
