@@ -107,7 +107,7 @@ streamlit run app/chat.py
 
 > Prerequisite: configure your AWS credentials first (for example, `aws configure`).
 >
-> The app needs `GROQ_API_KEY` at runtime. `terraform/terraform.tfvars.example` carries it as a commented line inside `extra_env`; uncomment it and put the real key there, so `user_data.sh.tpl` writes it into the instance's `.env` on first boot.
+> The app needs `GROQ_API_KEY` at runtime. `terraform/terraform.tfvars.example` carries it inside `extra_env`; put the real key there, so `user_data.sh.tpl` writes it into the instance's `.env` on first boot.
 
 ### 1. Provision Infrastructure
 Configure the required Terraform variables (such as AWS region, instance type, network/security settings, and bucket naming via `terraform.tfvars` or `-var` flags), then run:
@@ -166,7 +166,7 @@ terraform destroy
 | Retrieval chunks | 634 | `build_index()`: 2 chunks per record plus 1 per paraphrase |
 | Embedding model (dense path) | `paraphrase-multilingual-MiniLM-L12-v2` | `core/rag.py` |
 | Default thresholds per mode | hybrid 0.45, lexical 0.35, dense 0.60 | `core/rag.py`, overridable with `RAG_MIN_SCORE` |
-| Configuration evaluated end to end | `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39` | `eval/final_eval.py` run, 2026-12-10 |
+| Configuration evaluated end to end | `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39` | `eval/final_eval.py` run, 2026-12-11 |
 | LLM | `openai/gpt-oss-120b` on Groq, temperature 0.2 | `core/llm.py` |
 
 Check the knowledge-base counts yourself:
@@ -181,10 +181,13 @@ python -c "import json; d=json.load(open('data/kb.json', encoding='utf-8')); pri
 python -c "from core.rag import build_index; build_index()"
 ```
 
+`data/validate_faq.py` reprints the record and category counts straight from `data/kb.json` (`120` records, `8` categories), so the figures above can be checked without trusting this table.
+
 ### Evaluation
 
 - `eval/rag_test.py`: retrieval only. Compares lexical, dense and hybrid, and sweeps the threshold.
 - `eval/final_eval.py`: 52 end-to-end cases, 40 in-FAQ (each tied to the record id that should answer it) and 12 out-of-FAQ, all run through the real `core/llm.py::answer()` path.
+- `tests/` holds the early LLM checks (`tests/test_llm.py`, `tests/test_error_handling.py`). They call the real model, so they need a live `GROQ_API_KEY` in `.env`; without one they error, which is expected and not a broken build.
 - How to run it from the repository root:
 
 ```bash
@@ -199,7 +202,7 @@ python eval/final_eval.py --sleep 20
 
 Each run writes a JSON file and a Markdown report into `eval/results/`. If a run is interrupted, `--resume` picks up from the last results file, and `--limit` / `--start` evaluate a slice.
 
-- Last full run, 2026-12-11, `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`, temperature 0.2, one sample per question. That run's report is `eval/results/2026-12-11_020418.md`, next to its JSON.
+- Last full run, 2026-12-11, `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`, temperature 0.2, one sample per question. `eval/final_eval.py` writes that run's report as a Markdown file next to its JSON; the copy from that run ships beside the repository rather than inside it.
 
 | Metric | Result |
 |---|---|
@@ -217,12 +220,12 @@ Each run writes a JSON file and a Markdown report into `eval/results/`. If a run
 
 Every one of the 12 out-of-FAQ questions is refused during retrieval, before any model call: the retrieval threshold catches 11 of them, and the competitor-name pre-filter in `core/rag.py` catches the twelfth, a competitor line-price question that used to score 0.56 and reach the model. The 12/12 refusal rate therefore describes the whole pipeline, not the model alone.
 
-The three numbers that are not perfect are honest limits, not regressions: 35/40 hit@1 means the right record is first for 88% of questions and somewhere in the top three for all of them; 37/40 grounded and 37/40 in-scope mean three answers leaned on something outside the retrieved record; 49/52 correct decisions is the end-to-end figure the user actually experiences.
+The three numbers that are not perfect are honest limits, not regressions: 35/40 hit@1 means the right record is first for 88% of questions and somewhere in the top three for all of them; 37/40 grounded and 37/40 in-scope mean three answers ended with no validated source, because the ids the model cited were not in the retrieved set; 49/52 correct decisions is the end-to-end figure the user actually experiences.
 
 ## Screenshots & Demo
 
 ### Dashboard & Grounded Chat
-The Arabic dashboard with the live chat panel, knowledge-base analytics (120 records, 8 categories, 394 paraphrases), and source citations on every answer.
+The Arabic dashboard with the live chat panel, knowledge-base analytics (120 records, 8 categories, 394 paraphrases), and source citations under each grounded answer.
 
 ![Fahiem Dashboard](docs/screenshots/01-dashboard.png)
 
@@ -248,7 +251,7 @@ Developed as a 7-member DEPI team project:
 | Elaria Bahy | RAG Retrieval (`core/rag.py`, hybrid TF-IDF + FAISS indexing and scoring) |
 | Fatma Ali | LLM Component & Escalation Rules (`core/llm.py`, prompting, guardrails, escalation logic) |
 | Mohamed Magdy | AWS Infrastructure & Deployment (Terraform provisioning of the full AWS stack: VPC, subnets, ALB, EC2, S3, and service deployment) |
-| Mostafa Azab | Evaluation & Documentation (`eval.rag_test` and project documentation) |
+| Mostafa Osama | Evaluation & Documentation (`eval.rag_test` and project documentation) |
 
 ## Limitations & Future Work
 - **Broad or multi-intent queries:** short or combined queries may score below retrieval thresholds or lack dedicated FAQ entries. Expanding `data/kb.json` and tuning `RAG_MIN_SCORE` on `eval.rag_test` improves coverage safely.
