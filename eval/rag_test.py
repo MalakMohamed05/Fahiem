@@ -5,16 +5,42 @@ eval/rag_test.py -- اختبار الـ retrieval (دور 3)
    وكام سؤال برا الـ FAQ بيتم رفضه، وبيقترح أنسب رقم.
 تشغيل من فولدر المشروع:   python -m eval.rag_test
 """
+import atexit
 import json
 import statistics as st
 import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 from core import rag  # noqa: E402
 
+INDEX_FILES = [ROOT / "index" / "meta.json", ROOT / "index" / "faiss.index"]
+
+
+class IndexGuard:
+    """يمنع السكربت من تغيير ملفات الـ index في الريبو (rag.build_index بيكتب فيها)."""
+
+    def __init__(self):
+        self.saved = {}
+        for p in INDEX_FILES:
+            if p.exists():
+                self.saved[p] = p.read_bytes()
+
+    def restore(self):
+        for p in INDEX_FILES:
+            if p in self.saved:
+                if not p.exists() or p.read_bytes() != self.saved[p]:
+                    p.write_bytes(self.saved[p])
+            elif p.exists():
+                p.unlink(missing_ok=True)
+
+
 Q = json.load(open(Path(__file__).with_name("rag_questions.json"), encoding="utf-8"))
+
+_guard = IndexGuard()
+atexit.register(_guard.restore)
 
 rag.build_index()
 
@@ -31,7 +57,10 @@ def evaluate(mode):
     out_rows = []
     for item in Q["out_of_faq"]:
         res = rag.retrieve(item["question"], k=3, mode=mode, min_score=0)
-        out_rows.append({"top": res[0]["score"], "question": item["question"], "id": res[0]["source_id"]})
+        # فلتر المنافسين بيرجّع [] قبل أي scoring، فمفيش نتيجة نقراها
+        out_rows.append({"top": res[0]["score"] if res else 0.0,
+                         "question": item["question"],
+                         "id": res[0]["source_id"] if res else "guard"})
     n = len(rows)
     ins = [r["top"] for r in rows]
     outs = [r["top"] for r in out_rows]
