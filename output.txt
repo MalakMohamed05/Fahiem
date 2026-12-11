@@ -1,8 +1,0 @@
-{
-    "answer": "اطلب *550# وهيظهر لك رصيدك، والخدمة مجانية.",
-    "sources": [
-        "bal-001"
-    ],
-    "needs_human": false,
-    "reason": null
-}
