@@ -7,6 +7,10 @@
 
 **Fahiem (فهيم)** is an Arabic (Egyptian dialect) customer support assistant and ticket escalation portal powered by hybrid Retrieval-Augmented Generation (**RAG**) and Large Language Models (**LLM**), provisioned on **AWS** using **Terraform**.
 
+<p align="center">
+  <img src="docs/screenshots/01-dashboard.png" alt="Fahiem dashboard and grounded chat" width="860">
+</p>
+
 ## Table of Contents
 - [Overview & Features](#overview--features)
 - [Architecture](#architecture)
