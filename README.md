@@ -24,7 +24,7 @@
 - **Hybrid RAG Retrieval (`core/rag.py`):** Combines character n-gram TF-IDF lexical matching (`2-4` n-grams with Arabic text normalization) and dense semantic search via **FAISS** (`paraphrase-multilingual-MiniLM-L12-v2`). Chunk counts scale dynamically with `data/kb.json`: the current knowledge base (120 records, 394 paraphrase variants) produces `634` chunks, two per record (question with answer, and the question alone) plus one per paraphrase. Results are filtered by mode-specific thresholds (`_DEFAULT_MIN_SCORE`, configurable via `RAG_MIN_SCORE`).
 - **Grounded LLM Generation (`core/llm.py`):** Calls **Groq** (`temperature=0.2`) under strict `SYSTEM_PROMPT` rules to answer solely from retrieved FAQ context, preserve service category boundaries (mobile internet, home internet, landline, billing/balance), avoid guessing prices or rules, and return a clear fallback when information is missing or ambiguous.
 - **Customer Support & Escalation Portal:** Provides an interactive Arabic chat interface, knowledge-base analytics overview, feedback actions (`اتحلت مشكلتي ✓` / `لسه محتاج مساعدة`), and escalation to human support (`اطلب موظف خدمة العملاء`).
-- **Infrastructure as Code (`Terraform`):** Provisions the AWS deployment stack (`22` resources), including networking, Application Load Balancer (**ALB**), **EC2** running `support-chat.service` on port `8501`, and **S3** for knowledge-base and index storage.
+- **Infrastructure as Code (`Terraform`):** Provisions the AWS deployment stack, including networking (VPC, public and private subnets, NAT gateway), an Application Load Balancer (**ALB**), **EC2** running `support-chat.service` on port `8501`, and **S3** for the index and ticket storage.
 
 ## Architecture
 
@@ -37,10 +37,10 @@ flowchart LR
     EC2 --> LLM[Groq LLM<br/>Strict Context Prompt]
     LLM --> EC2
     EC2 --> U
-    S3[(S3 Bucket)] -. KB & index assets .-> EC2
+    S3[(S3 Bucket)] -. built index & tickets .-> EC2
 ```
 
-> When `RAG_USE_S3=1`, the knowledge base and index assets are loaded from S3. With `RAG_USE_S3=0`, the app uses the local `data/kb.json` and a locally built index.
+> The knowledge base is always read from `data/kb.json` in the repository, never from S3. `RAG_USE_S3` only covers the built index: with `RAG_USE_S3=1` and no local index yet, the app downloads `index/meta.json` and `index/faiss.index` from S3; the index is rebuilt locally whenever `kb.json` changes. With `RAG_USE_S3=0` nothing is read from or written to S3.
 
 ## Tech Stack
 - **Runtime & Language:** Python 3.10+
@@ -106,8 +106,10 @@ streamlit run app/chat.py
 ## Terraform & AWS Deployment
 
 > Prerequisite: configure your AWS credentials first (for example, `aws configure`).
+>
+> The app needs `GROQ_API_KEY` at runtime. `terraform/terraform.tfvars.example` carries it as a commented line inside `extra_env`; uncomment it and put the real key there, so `user_data.sh.tpl` writes it into the instance's `.env` on first boot.
 
-### 1. Provision Infrastructure (22 Resources)
+### 1. Provision Infrastructure
 Configure the required Terraform variables (such as AWS region, instance type, network/security settings, and bucket naming via `terraform.tfvars` or `-var` flags), then run:
 
 ```bash
@@ -125,17 +127,16 @@ terraform output
 
 Open the ALB DNS URL returned by the Terraform outputs in your browser to access the live deployment.
 
-### 3. Sync Knowledge Base with S3 & Restart Service on EC2
-Upload the updated knowledge-base data to your S3 bucket:
+### 3. Update the Knowledge Base & Restart the Service on EC2
+The knowledge base ships in the repository at `data/kb.json`, and that local file is what the app loads at runtime. S3 holds the built index and the ticket store, and the app writes those itself (`index/meta.json`, `index/faiss.index`, `tickets/`).
+
+So when `data/kb.json` changes, pull the code on the host, rebuild the index so it matches, and restart the service:
 
 ```bash
-aws s3 cp data/kb.json s3://<your-s3-bucket-name>/data/kb.json
-```
-
-On the EC2 host, pull the latest changes, rebuild the index if needed, and restart `support-chat.service`:
-
-```bash
+cd /home/ubuntu/support-chat
+source /home/ubuntu/venv/bin/activate
 git pull
+python -c "from core.rag import build_index; build_index()"
 sudo systemctl restart support-chat.service
 sudo systemctl status support-chat.service --no-pager
 ```
@@ -184,20 +185,39 @@ python -c "from core.rag import build_index; build_index()"
 
 - `eval/rag_test.py`: retrieval only. Compares lexical, dense and hybrid, and sweeps the threshold.
 - `eval/final_eval.py`: 52 end-to-end cases, 40 in-FAQ (each tied to the record id that should answer it) and 12 out-of-FAQ, all run through the real `core/llm.py::answer()` path.
-- Last full run, 2026-12-10, `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`, temperature 0.2, one sample per question:
+- How to run it from the repository root:
+
+```bash
+# Retrieval only. No API key, no model calls, finishes in about a second.
+python eval/final_eval.py --no-llm
+
+# Full end-to-end run: all 52 questions through core/llm.py::answer().
+# Default spacing is 20 s per question, so the run takes about 25 minutes
+# on the Groq free tier. Lower --sleep if the rate limit allows it.
+python eval/final_eval.py --sleep 20
+```
+
+Each run writes a JSON file and a Markdown report into `eval/results/`. If a run is interrupted, `--resume` picks up from the last results file, and `--limit` / `--start` evaluate a slice.
+
+- Last full run, 2026-12-11, `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`, temperature 0.2, one sample per question. That run's report is `eval/results/2026-12-11_020418.md`, next to its JSON.
 
 | Metric | Result |
 |---|---|
 | hit@3 on the 40 in-FAQ questions | 40/40 |
-| Answer source match | 40/40 |
+| hit@1 on the 40 in-FAQ questions | 35/40 (88%) |
 | Out-of-FAQ refused | 12/12 |
-| Out-of-FAQ answered instead of refused | 0/12 |
-| False refusals on in-FAQ | 0/40 |
+| Answers grounded in the retrieved record | 37/40 (92%) |
+| Answers kept inside the FAQ scope | 37/40 (92%) |
+| Final decision correct, all 52 questions | 49/52 (94%) |
 | Technical errors (API, JSON, validation) | 0 |
-| Mean latency per model call | 6.75 s (range 0.75 to 14.35 s) |
-| Mean latency over all 52 questions | 5.32 s |
+| Rate-limit retries | 0 |
+| Mean retrieval time | 2 ms |
+| Mean reply time | 0.8 s (p95 1.5 s) |
+| Tokens | 85,682 prompt + 11,142 completion = 96,824 |
 
-11 of the 12 out-of-FAQ questions are refused by the retrieval threshold before any model call, so the 12/12 refusal rate describes the whole pipeline, not the model alone.
+Every one of the 12 out-of-FAQ questions is refused during retrieval, before any model call: the retrieval threshold catches 11 of them, and the competitor-name pre-filter in `core/rag.py` catches the twelfth, a competitor line-price question that used to score 0.56 and reach the model. The 12/12 refusal rate therefore describes the whole pipeline, not the model alone.
+
+The three numbers that are not perfect are honest limits, not regressions: 35/40 hit@1 means the right record is first for 88% of questions and somewhere in the top three for all of them; 37/40 grounded and 37/40 in-scope mean three answers leaned on something outside the retrieved record; 49/52 correct decisions is the end-to-end figure the user actually experiences.
 
 ## Screenshots & Demo
 
@@ -227,12 +247,14 @@ Developed as a 7-member DEPI team project:
 | Gannh Gamal | Tickets & Agent Dashboard |
 | Elaria Bahy | RAG Retrieval (`core/rag.py`, hybrid TF-IDF + FAISS indexing and scoring) |
 | Fatma Ali | LLM Component & Escalation Rules (`core/llm.py`, prompting, guardrails, escalation logic) |
-| Mohamed Magdy | AWS Infrastructure & Deployment (Terraform provisioning across 22 resources, ALB/EC2/S3 setup, service deployment) |
+| Mohamed Magdy | AWS Infrastructure & Deployment (Terraform provisioning of the full AWS stack: VPC, subnets, ALB, EC2, S3, and service deployment) |
 | Mostafa Azab | Evaluation & Documentation (`eval.rag_test` and project documentation) |
 
 ## Limitations & Future Work
 - **Broad or multi-intent queries:** short or combined queries may score below retrieval thresholds or lack dedicated FAQ entries. Expanding `data/kb.json` and tuning `RAG_MIN_SCORE` on `eval.rag_test` improves coverage safely.
-- **Portal persistence & auth:** add persistent ticket storage, authentication/role controls for support agents, and automated CI/CD deployment workflows in future versions.
+- **Competitor questions:** a pre-filter refuses questions that name another operator (Vodafone, Etisalat, Orange) and returns the standard fallback. It also catches a legitimate question like moving a line over from another operator, so adding transfer FAQs to `data/kb.json` is the next step there.
+- **Portal auth:** the agent dashboard is protected by a single shared password (`AGENT_PASSWORD`), not per-agent accounts or roles. Per-user authentication, role controls and an audit trail are future work. Tickets themselves already persist, in S3 when `RAG_USE_S3=1` and in local JSON files otherwise.
+- **Deployment:** infrastructure is provisioned with Terraform, but application updates are still a manual `git pull` plus a service restart; automated CI/CD is future work.
 
 ## License
 This project is provided for educational and demonstration purposes as part of the DEPI program. Add a `LICENSE` file if you intend to apply a specific open-source license.
