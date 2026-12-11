@@ -14,13 +14,14 @@
 - [Local Setup Guide](#local-setup-guide)
 - [Terraform & AWS Deployment](#terraform--aws-deployment)
 - [Evaluation & Sample Queries](#evaluation--sample-queries)
+- [Knowledge Base, Index and Evaluation Figures](#knowledge-base-index-and-evaluation-figures)
 - [Screenshots & Demo](#screenshots--demo)
 - [Team & Roles](#team--roles)
 - [Limitations & Future Work](#limitations--future-work)
 - [License](#license)
 
 ## Overview & Features
-- **Hybrid RAG Retrieval (`core/rag.py`):** Combines character n-gram TF-IDF lexical matching (`2-4` n-grams with Arabic text normalization) and dense semantic search via **FAISS** (`paraphrase-multilingual-MiniLM-L12-v2`). Chunk counts scale dynamically with `data/kb.json` (for example, around `296` chunks built from knowledge-base entries and paraphrases). Results are filtered by mode-specific thresholds (`_DEFAULT_MIN_SCORE`, configurable via `RAG_MIN_SCORE`).
+- **Hybrid RAG Retrieval (`core/rag.py`):** Combines character n-gram TF-IDF lexical matching (`2-4` n-grams with Arabic text normalization) and dense semantic search via **FAISS** (`paraphrase-multilingual-MiniLM-L12-v2`). Chunk counts scale dynamically with `data/kb.json`: the current knowledge base (120 records, 394 paraphrase variants) produces `634` chunks, two per record (question with answer, and the question alone) plus one per paraphrase. Results are filtered by mode-specific thresholds (`_DEFAULT_MIN_SCORE`, configurable via `RAG_MIN_SCORE`).
 - **Grounded LLM Generation (`core/llm.py`):** Calls **Groq** (`temperature=0.2`) under strict `SYSTEM_PROMPT` rules to answer solely from retrieved FAQ context, preserve service category boundaries (mobile internet, home internet, landline, billing/balance), avoid guessing prices or rules, and return a clear fallback when information is missing or ambiguous.
 - **Customer Support & Escalation Portal:** Provides an interactive Arabic chat interface, knowledge-base analytics overview, feedback actions (`اتحلت مشكلتي ✓` / `لسه محتاج مساعدة`), and escalation to human support (`اطلب موظف خدمة العملاء`).
 - **Infrastructure as Code (`Terraform`):** Provisions the AWS deployment stack (`22` resources), including networking, Application Load Balancer (**ALB**), **EC2** running `support-chat.service` on port `8501`, and **S3** for knowledge-base and index storage.
@@ -146,10 +147,54 @@ terraform destroy
 - **Direct FAQ query:** `إزاي أعرف رصيدي؟` → returns the documented balance inquiry code and instructions from the knowledge base.
 - **Broad / uncovered query:** broad combined queries (e.g. `الفواتير والرصيد`) or unsupported troubleshooting/pricing questions either score below the threshold or trigger a safe fallback (`معنديش رد واضح للمعلومة دي في قاعدة المعرفة...`) rather than a fabricated answer.
 
+## Knowledge Base, Index and Evaluation Figures
+
+| Figure | Value | Where it comes from |
+|---|---|---|
+| FAQ records | 120 | `data/kb.json` |
+| Categories | 8 | `data/kb.json` |
+| Paraphrase variants | 394 | the `paraphrases` lists in `data/kb.json` |
+| Retrieval chunks | 634 | `build_index()`: 2 chunks per record plus 1 per paraphrase |
+| Embedding model (dense path) | `paraphrase-multilingual-MiniLM-L12-v2` | `core/rag.py` |
+| Default thresholds per mode | hybrid 0.45, lexical 0.35, dense 0.60 | `core/rag.py`, overridable with `RAG_MIN_SCORE` |
+| Configuration evaluated end to end | `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39` | `eval/final_eval.py` run, 2026-12-10 |
+| LLM | `openai/gpt-oss-120b` on Groq, temperature 0.2 | `core/llm.py` |
+
+Check the knowledge-base counts yourself:
+
+```
+python -c "import json; d=json.load(open('data/kb.json', encoding='utf-8')); print(len(d), sum(len(r.get('paraphrases') or []) for r in d))"
+```
+
+`index/meta.json` caches the chunk text, so rebuild the index once after any change to `data/kb.json` or to the chunk builder:
+
+```
+python -c "from core.rag import build_index; build_index()"
+```
+
+### Evaluation
+
+- `eval/rag_test.py`: retrieval only. Compares lexical, dense and hybrid, and sweeps the threshold.
+- `eval/final_eval.py`: 52 end-to-end cases, 40 in-FAQ (each tied to the record id that should answer it) and 12 out-of-FAQ, all run through the real `core/llm.py::answer()` path.
+- Last full run, 2026-12-10, `RAG_MODE=lexical`, `RAG_MIN_SCORE=0.39`, temperature 0.2, one sample per question:
+
+| Metric | Result |
+|---|---|
+| hit@3 on the 40 in-FAQ questions | 40/40 |
+| Answer source match | 40/40 |
+| Out-of-FAQ refused | 12/12 |
+| Out-of-FAQ answered instead of refused | 0/12 |
+| False refusals on in-FAQ | 0/40 |
+| Technical errors (API, JSON, validation) | 0 |
+| Mean latency per model call | 6.75 s (range 0.75 to 14.35 s) |
+| Mean latency over all 52 questions | 5.32 s |
+
+11 of the 12 out-of-FAQ questions are refused by the retrieval threshold before any model call, so the 12/12 refusal rate describes the whole pipeline, not the model alone.
+
 ## Screenshots & Demo
 
 ### Dashboard & Grounded Chat
-The Arabic dashboard with the live chat panel, knowledge-base analytics (117 FAQs, 8 categories, 62 paraphrases), and source citations on every answer.
+The Arabic dashboard with the live chat panel, knowledge-base analytics (120 records, 8 categories, 394 paraphrases), and source citations on every answer.
 
 ![Fahiem Dashboard](docs/screenshots/01-dashboard.png)
 
