@@ -17,3 +17,9 @@ venv/
 crash.log
 .env
 *.pem
+
+# Local evaluation output
+eval/results/
+
+# Built FAISS index (rebuilt by build_index())
+index/faiss.index
